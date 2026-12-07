@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>5.1 Little Book</title><script src="./support.js"></script></head>
+<body>
+<x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&amp;family=Figtree:wght@500;600;700;800&amp;display=swap" rel="stylesheet"><style>body{margin:0}a{color:#FFFFFF}button{font-family:inherit}</style></helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #2D3CF0; font-family: 'Figtree', sans-serif; color: #15141F; display: flex; flex-direction: column; padding: 18px 20px 0">
+  <header style="display: flex; align-items: center; justify-content: space-between; color: #FFFFFF">
+    <span style="font-family: 'Unbounded', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.03em">toddler talk</span>
+    <button aria-label="Viewing Maya's Book. Switch child" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: #FF5A26; font-family: 'Unbounded', sans-serif; font-size: 16px; font-weight: 800">M</button>
+  </header>
+  <div style="padding-top: 12px; color: #FFFFFF">
+    <h1 style="margin: 0; font-family: 'Unbounded', sans-serif; font-size: 25px; line-height: 1.15; font-weight: 800; letter-spacing: -0.03em">Maya’s Little Book</h1>
+    <p style="margin: 4px 0 0; font-size: 14px; font-weight: 700">12 days of chats · 34 answers saved</p>
+  </div>
+  <div role="group" aria-label="Filter" style="margin-top: 14px; display: flex; gap: 8px">
+    <button aria-pressed="true" style="height: 40px; padding: 0 16px; border-radius: 999px; border: none; background: #FFC933; font-size: 14px; font-weight: 800">All</button>
+    <button aria-pressed="false" style="height: 40px; padding: 0 16px; border-radius: 999px; border: none; background: rgba(255,255,255,0.18); color: #FFFFFF; font-size: 14px; font-weight: 700">Favourites</button>
+    <button aria-pressed="false" style="height: 40px; padding: 0 16px; border-radius: 999px; border: none; background: rgba(255,255,255,0.18); color: #FFFFFF; font-size: 14px; font-weight: 700">Then &amp; now</button>
+  </div>
+  <div style="margin-top: 14px; display: flex; flex-direction: column; gap: 12px">
+    <article style="background: #FFFFFF; border-radius: 22px; padding: 16px">
+      <div style="display: flex; gap: 10px; align-items: center"><svg aria-hidden="true" width="28" height="28" viewBox="0 0 120 120"><path d="M60 8 L114 104 L6 104 Z" fill="#FF5A26" stroke="#FF5A26" stroke-width="8" stroke-linejoin="round"/><circle cx="60" cy="68" r="18" fill="#FFFFFF"/><circle cx="62" cy="70" r="8" fill="#15141F"/></svg><div><div style="font-size: 12px; font-weight: 600; color: #45434F">Today · Imagination</div><div style="font-size: 14px; font-weight: 800">What colour is a happy day?</div></div></div>
+      <p style="margin: 10px 0 0; font-family: 'Unbounded', sans-serif; font-size: 18px; line-height: 1.28; font-weight: 700">“Pink. Because pink is a cuddly colour.”</p>
+      <div style="display: flex; align-items: center; gap: 10px; margin-top: 12px"><button aria-label="Play answer" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: #FF5A26; display: flex; align-items: center; justify-content: center"><svg width="16" height="16" viewBox="0 0 24 24" fill="#15141F" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg></button><div aria-hidden="true" style="flex: 1; display: flex; gap: 4px; align-items: center"><span style="width: 8px; height: 8px; border-radius: 50%; background: #FF5A26"></span><span style="width: 12px; height: 12px; border-radius: 50%; background: #FF5A26"></span><span style="width: 7px; height: 7px; border-radius: 50%; background: #FF5A26"></span><span style="width: 10px; height: 10px; border-radius: 50%; background: #FF5A26"></span></div><span style="font-size: 13px; font-weight: 800">0:21</span></div>
+    </article>
+    <article style="background: #16A05A; border-radius: 22px; padding: 16px">
+      <div style="font-size: 12px; font-weight: 700">Monday · Silly</div>
+      <div style="font-size: 14px; font-weight: 800">What made you laugh today?</div>
+      <p style="margin: 8px 0 0; font-family: 'Unbounded', sans-serif; font-size: 18px; line-height: 1.28; font-weight: 700">“When Daddy sat on my banana.”</p>
+    </article>
+    <article style="background: #FF9ED2; border-radius: 22px; padding: 16px">
+      <div style="font-size: 12px; font-weight: 700">Saturday · Big ideas</div>
+      <p style="margin: 6px 0 0; font-family: 'Unbounded', sans-serif; font-size: 18px; line-height: 1.28; font-weight: 700">“The moon follows our car because it likes us.”</p>
+    </article>
+  </div>
+  <div style="position: absolute; left: 16px; bottom: 16px; width: 358px; height: 64px"><dc-import name="TabBar" active="book" hint-size="358px,64px"></dc-import></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>class Component extends DCLogic { renderVals() { return {}; } }</script>
+</body>
+</html>

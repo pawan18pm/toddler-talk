@@ -1,0 +1,87 @@
+# toddler talk: decisions log
+
+Append at the end of every session: what was **built**, **decided** and **assumed**. Newest at the bottom. Product decisions 1–40 live in `docs/02-experience/flows/user-flows.md`.
+
+## 6 Dec 2026: organise and architecture draft
+
+**Built**
+- Moved all files into `docs/01-05`, `prototypes/`, `src/`. Git repo initialised. Changes staged, not committed (no git identity set).
+- Prototype fixes: 2.2 gear, 2.2b read-aloud, S.4 pal copy and Remove button, new 3.4b and S.4b, Sam and Alex roles.
+- Drafted `scope.md`, `stories.md`, `outcomes.md`, `architecture.md`, `data-model.md`, `security-checklist.md`.
+
+**Decided**
+- All six flows (plus 7 Questions and settings, 8 Sign in and join) are in the first test release. Flows 4 and 6 are real. A tester menu fast-forwards time.
+- Review recommendations accepted: decisions 22–40 in `user-flows.md`.
+- Users: 10–20 testers in India, then go-to-market. ₹0 budget, free tiers only. Hosting: Vercel + Supabase.
+- **App framework: Expo (React Native).** One codebase builds a native Android APK (EAS Build, updates via EAS Update) and a website on Vercel. Chosen over Next.js because recording is the core of the product, Android gets native recording and notifications, and the App Store and Play Store are planned. Decision 23 (web + APK) unchanged.
+- **Transcription: Groq Whisper (free tier), English only.** Approved 6 Dec. The privacy note names Groq. Alternatives considered: Gemini free tier (its free-tier terms let Google use the data to improve its products, so it's worse for children's voices), on-device Whisper (most private, but slower on low-end phones and needs a separate web version), Deepgram or AssemblyAI (free credits, then paid), no transcription (parent types the words).
+
+- **Architecture, data model and security checklist approved.**
+- Sign-in: Google first, then a 6-digit email code (no magic link). Screens A.1 and A.2 updated. Decision 41.
+- Android signing key: EAS manages it; backup in a password manager or private Drive plus one offline copy; uploaded to Play App Signing later so testers can update from the Play Store.
+
+**Assumed (to confirm)**
+- The permanent Android app ID is chosen in Slice 0 (e.g. `com.yourname.toddlertalk`).
+
+## 6 Dec 2026: CLAUDE.md, build plan and metrics
+
+**Built**
+- `CLAUDE.md` rewritten (one page). `build-plan.md` (slices 0–9 with roadmap M1–M4), `session-template.md`, `metrics.md`.
+
+**Decided**
+- Build plan, metrics and session template approved. Slice order: 0 Foundation, 1 First run, 2 Daily loop, 3 Relive and share, 4 Several children, 5 Sign in and join, 6 Questions and settings, 7 Anniversary, 8 Subscription, 9 Test release.
+- Activation, Day 7 (week 2) and Day 30 (week 5) as defined in `metrics.md`.
+
+**Assumed (to confirm)**
+- Nothing new.
+
+## 6 Dec 2026: Slice 0, Session A (app skeleton and design system)
+
+**Built**
+- Expo SDK 58 app (Expo Router, TypeScript) in the repo root. Screens live in `src/app/`.
+- `src/theme/theme.ts`: Version 2 colours, radii, sizes, spacing, fonts (one family per weight) and type scale.
+- `src/pals/Pal.tsx`: Bloop, Tri, Squish and Arch drawn from the prototype SVGs.
+- `src/components/`: `ui.tsx` (AppText, Button, IconButton, Chip), `QuestionCard.tsx`, `TabBar.tsx`, `icons.tsx`.
+- Tabs Today / Questions / Book with our own tab bar (`expo-router/ui` headless tabs, so it looks the same on Android and web). Today shows prototype 2.2 with sample data.
+- `.env.example`, `.gitignore` (adds `.env*`, keystores, `credentials.json`), `.claude/launch.json` for the web preview.
+- Typecheck, lint and `expo export --platform web` all pass.
+
+**Decided**
+- Removed template packages we don't use: `@expo/ui`, `expo-glass-effect`, `expo-symbols`, `expo-device`, `expo-image`.
+- Added: `@expo-google-fonts/unbounded`, `@expo-google-fonts/figtree` (fonts bundled for offline), `react-native-svg` (pals and icons). `expo lint` added `eslint` + `eslint-config-expo` (dev only).
+- Web output is `single` (one-page app), matching the Vercel plan.
+- `npm audit`: 3 moderate warnings in `minimatch`, used only by Expo's build tooling. The suggested fix downgrades Expo to SDK 52, so not applied. Recheck on the next Expo update.
+- Kept the template's `AGENTS.md` (Expo's guidance for AI tools: always use `npx expo install`, check versioned docs).
+
+**Assumed (to confirm)**
+- Today's layout matches prototype 2.2. Not yet checked by eye on a phone (the browser preview was blocked by a site check).
+
+## 6 Dec 2026: portfolio changes
+
+**Built**
+- Docs only: `build-plan.md`, `scope.md`, `progress.md`, `session-template.md`, `CLAUDE.md`.
+
+**Decided**
+- toddler talk is now a **portfolio project, live on Vercel**. Website first; the Android APK (EAS, signing key) and the 6-digit email code (Brevo) move to a bonus slice.
+- Google sign-in only for now.
+- New: "Try the demo" button with a sample family (end of Slice 3), and a case-study page (Slice 9). Added to `scope.md`.
+- Portfolio-ready milestone (M★) after Slice 3.
+- New Slice 0 order: C put it online, D Google sign-in, E helpers.
+- Model per session written into `progress.md` §7: Sonnet by default, Opus for 🔒 and recording, Haiku for docs.
+
+**Assumed (to confirm)**
+- How demo visitors are kept apart (e.g. Supabase anonymous sign-in) is decided in Slice 3's plan, as a 🔒 item.
+
+## 7 Dec 2026: 3-day portfolio plan
+
+**Built**
+- A plain-English build plan doc, modelled on a reference plan: [toddler talk · Build plan](https://claude.ai/artifact/Q67X3nPNWYeHdxwUyA4MBw). Stack, architecture diagram, what the app keeps, core logic, style tokens, Days 1–3 with each screen's tasks and prototype, and a Later list covering every other Version 2 screen.
+- `progress.md`: new section 0 with Days 1–3.
+
+**Decided**
+- Portfolio in 3 days. Day 1: live on Vercel, first-run screens, record and save on the phone. Day 2: Little Book, Swap, "Try the demo". Day 3: Google sign-in, cloud back-up, case-study page.
+- Everything else (sharing, transcription, nudges, several children, settings, anniversary, subscription, tester tools, APK, email code) moves to Later, in that order. Stack, scope and `build-plan.md` unchanged.
+
+**Assumed (to confirm)**
+- 🔒 The demo family is built into the app and never touches the server. This replaces the open question about anonymous sign-in for demo visitors.
+- Demo voices, case-study results before testing, and the site address are open questions in the doc.

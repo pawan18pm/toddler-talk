@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>1.5 Allow alerts</title><script src="./support.js"></script></head>
+<body>
+<x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&amp;family=Figtree:wght@500;600;700;800&amp;display=swap" rel="stylesheet"><style>body{margin:0}a{color:#15141F}button{font-family:inherit}</style></helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #FFC933; font-family: 'Figtree', sans-serif; color: #15141F; display: flex; flex-direction: column; padding: 80px 20px 32px">
+  <h1 style="margin: 0; font-family: 'Unbounded', sans-serif; font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">Pick your nudge</h1>
+  <div style="margin-top: 26px; background: #FFFFFF; border-radius: 28px; padding: 20px; text-align: center"><div style="font-family: 'Unbounded', sans-serif; font-size: 40px; font-weight: 800; letter-spacing: -0.03em">6:30<span style="font-size: 20px"> pm</span></div></div>
+  <button style="margin-top: auto; height: 56px; border-radius: 999px; border: none; background: #15141F; color: #FFFFFF; font-size: 16px; font-weight: 800">Remind me</button>
+  <div style="position: absolute; inset: 0; background: rgba(21,20,31,0.55); display: flex; align-items: center; justify-content: center; padding: 0 44px">
+    <div role="dialog" aria-label="Allow notifications" style="width: 100%; background: #F4F3F7; border-radius: 18px; overflow: hidden; text-align: center">
+      <div style="padding: 20px 18px 16px">
+        <div style="font-size: 16px; line-height: 1.3; font-weight: 800">“toddler talk” would like to send you notifications</div>
+        <div style="margin-top: 6px; font-size: 13px; line-height: 1.4; font-weight: 500">One nudge a day at 6:30pm, with a question to ask Maya.</div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-top: 1px solid #D6D4DC">
+        <button style="height: 48px; border: none; border-right: 1px solid #D6D4DC; background: none; font-size: 16px; font-weight: 600; color: #2D3CF0">Don’t allow</button>
+        <button style="height: 48px; border: none; background: none; font-size: 16px; font-weight: 800; color: #2D3CF0">Allow</button>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>class Component extends DCLogic { renderVals() { return {}; } }</script>
+</body>
+</html>

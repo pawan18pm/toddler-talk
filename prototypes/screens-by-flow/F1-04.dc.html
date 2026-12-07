@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>1.4 Pick your nudge</title><script src="./support.js"></script></head>
+<body>
+<x-dc>
+<helmet><link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700;800&amp;family=Figtree:wght@500;600;700;800&amp;display=swap" rel="stylesheet"><style>body{margin:0}a{color:#15141F}button{font-family:inherit}</style></helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; position: relative; overflow: hidden; background: #FFC933; font-family: 'Figtree', sans-serif; color: #15141F; display: flex; flex-direction: column; padding: 18px 20px 32px">
+  <div style="display: flex; align-items: center; justify-content: space-between">
+    <button aria-label="Back" style="width: 44px; height: 44px; border-radius: 50%; border: none; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#15141F" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+    <div aria-label="Step 3 of 3" style="display: flex; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 4px; background: #15141F; opacity: 0.25"></span><span style="width: 8px; height: 8px; border-radius: 4px; background: #15141F; opacity: 0.25"></span><span style="width: 22px; height: 8px; border-radius: 4px; background: #15141F"></span></div>
+    <span style="width: 44px"></span>
+  </div>
+  <h1 style="margin: 26px 0 0; font-family: 'Unbounded', sans-serif; font-size: 30px; line-height: 1.1; font-weight: 800; letter-spacing: -0.03em">Pick your nudge</h1>
+  <p style="margin: 8px 0 0; font-size: 16px; line-height: 1.4; font-weight: 600">One gentle reminder a day, when you’re usually together.</p>
+  <div style="margin-top: 22px; background: #FFFFFF; border-radius: 28px; padding: 20px; display: flex; align-items: center; justify-content: space-between">
+    <button aria-label="Earlier" style="width: 48px; height: 48px; border-radius: 50%; border: none; background: #FFC933; font-size: 24px; font-weight: 800">−</button>
+    <div style="text-align: center"><div style="font-family: 'Unbounded', sans-serif; font-size: 40px; font-weight: 800; letter-spacing: -0.03em">6:30<span style="font-size: 20px"> pm</span></div><div style="font-size: 13px; font-weight: 700; color: #45434F">Every day</div></div>
+    <button aria-label="Later" style="width: 48px; height: 48px; border-radius: 50%; border: none; background: #FFC933; font-size: 24px; font-weight: 800">+</button>
+  </div>
+  <div style="margin-top: 20px; font-size: 14px; font-weight: 800">Good moments to ask</div>
+  <div style="margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px">
+    <button aria-pressed="true" style="height: 44px; padding: 0 18px; border-radius: 999px; border: none; background: #15141F; color: #FFFFFF; font-size: 15px; font-weight: 800">Dinner</button>
+    <button aria-pressed="true" style="height: 44px; padding: 0 18px; border-radius: 999px; border: none; background: #15141F; color: #FFFFFF; font-size: 15px; font-weight: 800">Bath</button>
+    <button aria-pressed="false" style="height: 44px; padding: 0 18px; border-radius: 999px; border: none; background: #FFFFFF; font-size: 15px; font-weight: 700">In the car</button>
+    <button aria-pressed="false" style="height: 44px; padding: 0 18px; border-radius: 999px; border: none; background: #FFFFFF; font-size: 15px; font-weight: 700">Bedtime</button>
+  </div>
+  <div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px">
+    <button style="height: 56px; border-radius: 999px; border: none; background: #15141F; color: #FFFFFF; font-size: 16px; font-weight: 800">Remind me</button>
+    <button style="height: 48px; border-radius: 999px; border: none; background: transparent; color: #15141F; font-size: 15px; font-weight: 800">Skip for now</button>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>class Component extends DCLogic { renderVals() { return {}; } }</script>
+</body>
+</html>

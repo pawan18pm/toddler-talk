@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>toddler talk — Recording</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700;800&amp;family=Figtree:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#15141F}a:hover{color:#45434F}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #FF5A26; position: relative; overflow: hidden; font-family: 'Figtree', system-ui, sans-serif; color: #15141F; display: flex; flex-direction: column; align-items: center; padding: 0 20px">
+  <div aria-hidden="true" style="position: absolute; top: 196px; left: 50%; margin-left: -135px; width: 270px; height: 270px; border-radius: 50%; background: #FFC933"></div>
+
+  <header style="align-self: stretch; display: flex; align-items: center; justify-content: space-between; padding-top: 18px; position: relative">
+    <a href="Ask-Today.dc.html" style="height: 44px; padding: 0 18px; border-radius: 999px; background: #FFFFFF; color: #15141F; display: flex; align-items: center; font-size: 15px; font-weight: 800; text-decoration: none">Cancel</a>
+    <div style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 999px; background: #15141F; color: #FFFFFF; font-size: 14px; font-weight: 800">
+      <span aria-hidden="true" style="width: 10px; height: 10px; border-radius: 50%; background: #FF5A26"></span>Recording Big sis
+    </div>
+  </header>
+
+  <p style="position: relative; margin: 28px 0 0; text-align: center; font-family: 'Unbounded', sans-serif; font-size: 20px; line-height: 1.2; font-weight: 700; max-width: 310px">What colour is a happy day?</p>
+
+  <svg role="img" aria-label="Tri is listening" width="180" height="196" viewBox="0 0 120 130" style="position: relative; margin-top: 52px"><path d="M44 104 v18 M76 104 v18" stroke="#15141F" stroke-width="5" stroke-linecap="round"/><path d="M60 6 L114 104 L6 104 Z" fill="#FF5A26" stroke="#FF5A26" stroke-width="6" stroke-linejoin="round"/><circle cx="60" cy="64" r="18" fill="#FFFFFF"/><circle cx="60" cy="60" r="8" fill="#15141F"/><circle cx="62.5" cy="57.5" r="2.4" fill="#FFFFFF"/><ellipse cx="60" cy="92" rx="6" ry="5" fill="#15141F"/></svg>
+
+  <div style="position: relative; margin-top: 40px; font-family: 'Unbounded', sans-serif; font-size: 56px; line-height: 1; font-weight: 800; letter-spacing: -0.03em">{{ time }}</div>
+  <div style="position: relative; margin-top: 8px; font-size: 16px; font-weight: 700">Tri is listening…</div>
+
+  <div aria-hidden="true" style="position: relative; margin-top: 22px; display: flex; align-items: center; gap: 6px; height: 20px">
+    <sc-for list="{{ dots }}" as="d" hint-placeholder-count="14">
+      <span style="border-radius: 50%; background: #15141F; width: {{ d.s }}px; height: {{ d.s }}px"></span>
+    </sc-for>
+  </div>
+
+  <div style="position: absolute; left: 20px; right: 20px; bottom: 36px; display: flex; flex-direction: column; align-items: center; gap: 10px">
+    <a href="Little-Book.dc.html" aria-label="Stop and save to Big sis's Little Book" style="width: 96px; height: 96px; border-radius: 50%; background: #15141F; display: flex; align-items: center; justify-content: center">
+      <span style="width: 30px; height: 30px; border-radius: 8px; background: #FF5A26"></span>
+    </a>
+    <div style="font-size: 16px; font-weight: 800">Tap to stop and save</div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) { super(props); this.state = { s: 7, t: 0 }; }
+  componentDidMount() { this.iv = setInterval(() => this.setState({ s: this.state.s + 1, t: this.state.t + 1 }), 1000); }
+  componentWillUnmount() { clearInterval(this.iv); }
+  renderVals() {
+    const s = this.state.s;
+    const base = [6, 10, 14, 8, 18, 12, 6, 16, 10, 20, 8, 14, 6, 12];
+    const t = this.state.t;
+    const dots = base.map((v, i) => ({ s: base[(i + t * 3) % base.length] }));
+    return { time: Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'), dots };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+# toddler talk: progress tracker
+
+**This is the one page to check.** Tick boxes as things finish. Claude updates it at the end of every session, and you confirm the review boxes.
+
+- `build-plan.md` = *what* each slice builds (the plan; rarely changes).
+- `progress.md` (this file) = *where we are* (changes every session).
+- `decisions.md` = *why* (a log of what was built, decided and assumed).
+
+---
+
+## 0. The 3-day portfolio (do this first)
+
+The simple plan, with every screen's tasks: [toddler talk · Build plan](https://claude.ai/artifact/Q67X3nPNWYeHdxwUyA4MBw). Everything not in Days 1–3 waits in its **Later** list.
+
+| Day | You'll be able to… | Done |
+|---|---|---|
+| 1 · It's live, and it records | Open the live link, record your daughter's answer, reopen and hear it | [ ] |
+| 2 · Little Book and demo | Browse and play answers; a friend taps "Try the demo" with no sign-in | [ ] |
+| 3 · Accounts and story 🔒 | Sign in with Google on two phones and hear the same answer; case-study page live | [ ] |
+
+---
+
+## 1. The words we use
+
+| Word | Means | Example |
+|---|---|---|
+| **Slice** | One complete journey, built end to end (screens + logic + data), that works on its own | Slice 1 = First run: open the app → record → saved → backed up |
+| **Session** | One sitting of work inside a slice, with one clear goal. Ends with a commit. | Slice 0, Session A = app skeleton and design system |
+| **Review gate** | A point where work stops until you look and say "ok" | "Check Today on your phone" |
+| 🔒 | Touches sign-in, secrets or family data. Always needs your explicit OK. | Database access rules |
+
+**Why slices:** after each slice you have something real to try on your phone. You never wait months for "everything" to work at once, and a problem shows up early, while it's cheap to fix.
+
+---
+
+## 2. How every session runs (the loop)
+
+```
+1. PLAN      Claude writes a short plan for this session only (Plan Mode)
+             ▶ GATE 1: you approve the plan, or change it
+2. BUILD     Claude builds only what the plan says
+3. CHECK     Claude runs its own checks (typecheck, lint, tests, web build)
+4. YOU TEST  You try it on your phone, and send one message with everything you noticed
+             ▶ GATE 2: you say "looks right", or list fixes
+5. 🔒 REVIEW Only if the session touched sign-in, secrets or data: Claude explains it in plain words
+             ▶ GATE 3: you approve
+6. SAVE      Claude logs it in decisions.md, ticks this page, and commits
+```
+
+**Nothing moves to the next session until its gates are ticked.**
+
+---
+
+## 3. Rules to keep token use low and avoid building extras
+
+- [ ] **One session = one goal.** Start a **new chat** for each session. Don't continue a long one. This page, `CLAUDE.md` and `decisions.md` carry the memory.
+- [ ] Open each new chat with the "Start" block from `session-template.md`.
+- [ ] **Claude reads only today's files:** the slice's flow section, its stories, and today's prototype screens.
+- [ ] **No parallel sessions or subagents** unless you ask for them.
+- [ ] **Nothing outside `scope.md`.** If something seems missing, Claude asks. It doesn't build it.
+- [ ] **You test and report in one message,** so there's no back-and-forth.
+- [ ] Short plans, short end notes.
+
+---
+
+## 4. Your to-do list (things only you can do)
+
+| # | To do | Needed before | Done |
+|---|---|---|---|
+| Y1 | Set your git identity (`git config --global user.name` / `user.email`) | Any commit | [ ] |
+| Y2 | Install **Expo Go** on your Android phone, run `npx expo start`, check Today against prototype 2.2 | Closing Session A | [ ] |
+| Y3 | 🔒 Read the plain-English access rules from Session B, and approve or ask questions | Closing Session B | [ ] |
+| Y4 | Install **Docker Desktop** (free), so the database can be tested for real | Closing Session B | [ ] |
+| Y5 | Create free **GitHub** and **Vercel** accounts (sign in to Vercel with GitHub) | Session C | [ ] |
+| Y6 | Create a free **Supabase** account and a project in **Mumbai** | Session D | [ ] |
+| Y7 | Create a free **Google Cloud** OAuth client (Claude guides you) | Session D | [ ] |
+| — | ~~Brevo, Expo account, Android app ID, signing key~~ → moved to the bonus APK slice | Bonus | — |
+
+---
+
+## 5. Slice 0 · Foundation: session by session
+
+### Session A · App skeleton and design system
+- [x] Built: Expo app, tabs (Today, Questions, Book), Version 2 tokens, fonts, four pals, buttons, question card, tab bar
+- [x] Claude's checks: typecheck ✔ lint ✔ web build ✔
+- [ ] GATE 2: you checked Today on your phone against prototype 2.2 (Y2)
+- [ ] Committed
+
+### Session B · Database: tables, access rules, questions 🔒
+- [x] Built (in a separate session): 16 tables, access rules on all 16, private audio storage, 60 questions, 143 automated checks
+- [x] Checks passed on a stand-in database (143 of 143)
+- [ ] Run for real with Docker: `npx supabase start`, `db reset`, `test db` (Y4)
+- [ ] GATE 3: you approved the access rules (Y3)
+- [ ] Committed
+
+### Session C · Put it online (GitHub + Vercel) 🔒 · Sonnet
+- [ ] GATE 1: plan approved
+- [ ] Built: private GitHub repo, Vercel project, `vercel.json` (one-page app + security headers)
+- [ ] GATE 2: you opened the live link on your phone (Android Chrome or iPhone Safari)
+- [ ] GATE 3: no secrets in the repo
+- [ ] Committed
+
+### Session D · Google sign-in 🔒 · Opus
+- [ ] GATE 1: plan approved
+- [ ] Built: Supabase connection, a test sign-in screen with Google
+- [ ] Claude's checks
+- [ ] GATE 2: you signed in and out on the live site
+- [ ] GATE 3: you approved how sign-ins and keys are stored
+- [ ] Committed
+
+### Session E · Helpers and tester menu · Sonnet
+- [ ] GATE 1: plan approved
+- [ ] Built: `now()` date helper, events logger, hidden tester menu, empty recorder, storage and notification parts for Slice 1
+- [ ] Claude's checks (including first unit tests)
+- [ ] GATE 2: you opened the tester menu on the live site
+- [ ] Committed
+
+### Slice 0 done when
+- [ ] Every box above is ticked
+- [ ] The "done when" line in `build-plan.md` passes
+
+---
+
+## 6. All slices at a glance
+
+| Slice | Journey | You'll be able to… | Status |
+|---|---|---|---|
+| 0 | Foundation | Open the live website and sign in with Google | 🟡 In progress (A built, B built, C–E to do) |
+| 1 | First run | Record and keep your child's first answer, back it up | ⚪ Not started |
+| 2 | Daily loop | Get the daily nudge, swap, record, keep | ⚪ |
+| 3 | Relive and share | Play memories, and send one to Grandma | ⚪ |
+| 4 | Several children | Ask Maya and Ivy their own questions | ⚪ |
+| 5 | Sign in and join | Sign in on a new phone, and invite your partner | ⚪ |
+| 6 | Questions and settings | Star questions, change settings, export, delete | ⚪ |
+| 7 | Anniversary | Hear then-and-now a year on (tested with the date moved) | ⚪ |
+| 8 | Subscription | Trial, cancel, come back (simulated) | ⚪ |
+| 9 | Test release + case study | Hand it to 5–10 friend families, write the case study | ⚪ |
+| Bonus | Android APK, email code | Install it as an Android app | ⚪ only if time allows |
+
+**Milestones:** M1 after Slice 2 (works for your family) · **M★ after Slice 3: portfolio-ready (live link + "Try the demo")** · M2 after Slice 3 (first 2–3 families) · M3 after Slice 8 (full test) · M4 six weeks after Slice 9 (go/no-go).
+
+---
+
+## 7. Which model, and how many tokens
+
+**Rule: one session = one new chat.** Pick the model in the app's model menu *before* you paste the Start block.
+
+| Model | Use it for | Cost |
+|---|---|---|
+| **Sonnet** (default) | Most screens and journeys | Medium |
+| **Opus** | 🔒 sign-in, recording, offline saving, notifications, demo security | High: only when it matters |
+| **Haiku** | Ticking this tracker, small text or doc edits | Low |
+
+| Block | Sessions | Model | Token use |
+|---|---|---|---|
+| Slice 0 · C, D, E | 3 | Sonnet, **Opus for D** | Low |
+| Slices 1 + 2 (record, daily loop) | 8–10 | **Opus for recording/offline**, Sonnet for screens | **Highest** |
+| Slice 3 + demo ★ | 4–5 | Sonnet, Opus for the demo's 🔒 part | Medium |
+| Slices 4–8 (extras) | 8–10 | Sonnet | Medium |
+| Slice 9 + case study | 2 | Sonnet, Haiku for docs | Low |
