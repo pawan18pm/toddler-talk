@@ -103,7 +103,7 @@ Day 1 progress:
 - [x] GATE 1: plan approved
 - [x] Built: private GitHub repo, Vercel project, `vercel.json` (one-page app + security headers), phone-width view on laptops; GitHub secret scanning and Dependabot on
 - [x] GATE 2: you opened the live link on your phone (Android Chrome or iPhone Safari): "looks right", 7 Dec.
-- [ ] GATE 3: no secrets in the repo. Claude's scan of all 186 files found none; you confirm.
+- [x] GATE 3: no secrets in the repo. Claude's scan of all 186 files found none; you confirmed, 7 Dec.
 - [x] Committed
 
 ### Session D · Google sign-in 🔒 · Opus
