@@ -1,28 +1,46 @@
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ChildAvatar } from '@/components/ChildAvatar';
 import { BloopFace, GearIcon, MicIcon, SwapIcon } from '@/components/icons';
+import { PlayButton } from '@/components/PlayButton';
 import { QUESTION_CARD_TOP_SPACE, QuestionCard } from '@/components/QuestionCard';
 import { AppText, Button, IconButton } from '@/components/ui';
-import { colors, radius, size, space } from '@/theme/theme';
+import { daysBetween, now } from '@/lib/now';
+import { PALS } from '@/pals/Pal';
+import { ageLabel } from '@/questions/pick';
+import { speak } from '@/speech/speech';
+import { useFamily } from '@/state/FamilyProvider';
+import { useRecordFlow } from '@/state/useRecordFlow';
+import { colors, fonts, onColor, radius, size, space } from '@/theme/theme';
 
 /**
- * Today (prototype 2.2). Slice 0 shows sample data only, to prove the design
- * system on Android and web. Real questions arrive in Slice 2.
+ * 2.2 Today (prototype F2-02): where the app opens once a child is added.
+ * Once today's answer is saved, a "Saved today" card plays it back.
+ * Settings and Swap are shown, and arrive on later days.
  */
-const SAMPLE = {
-  childName: 'Maya',
-  childInitial: 'M',
-  childColor: colors.tangerine, // Maya's pal is Tri
-  dayLine: 'Wednesday · day 12',
-  host: 'tri' as const,
-  ageLabel: 'Age 3',
-  question: 'What colour is a happy day?',
-  tip: '“Why that colour?”',
-};
+const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** "Then: “Why?”" → shown as "Then try: “Why?”". Other tips show as "Tip: …". */
+function splitTip(tip: string): { lead: string; rest: string } {
+  if (tip.startsWith('Then: ')) return { lead: 'Then try: ', rest: tip.slice('Then: '.length) };
+  return { lead: 'Tip: ', rest: tip };
+}
 
 export default function TodayScreen() {
   const insets = useSafeAreaInsets();
+  const { family, children, todaysQuestion, answerToday } = useFamily();
+  const { record, starting } = useRecordFlow();
+
+  const child = children[0];
+  if (!child) return null;
+
+  const today = now();
+  const question = todaysQuestion(child);
+  const saved = answerToday(child);
+  const dayNumber = family ? daysBetween(new Date(family.createdAt), today) + 1 : 1;
+  const tip = splitTip(question.askTip);
+  const host = PALS[question.pal];
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 18 }]}>
@@ -33,39 +51,62 @@ export default function TodayScreen() {
             <IconButton accessibilityLabel="Settings">
               <GearIcon />
             </IconButton>
-            <IconButton accessibilityLabel={`Asking ${SAMPLE.childName}. Switch child`} backgroundColor={SAMPLE.childColor}>
-              <AppText variant="wordmark" style={styles.avatarLetter}>
-                {SAMPLE.childInitial}
-              </AppText>
-            </IconButton>
+            <ChildAvatar child={child} label={`Asking ${child.name}`} />
           </View>
         </View>
 
         <AppText variant="label" style={styles.dayLine}>
-          {SAMPLE.dayLine}
+          {WEEKDAYS[today.getDay()]} · day {dayNumber}
         </AppText>
         <AppText variant="title" accessibilityRole="header">
-          Today, ask {SAMPLE.childName}
+          Today, ask {child.name}
         </AppText>
 
         <View style={{ marginTop: QUESTION_CARD_TOP_SPACE }}>
-          <QuestionCard host={SAMPLE.host} ageLabel={SAMPLE.ageLabel} question={SAMPLE.question} />
+          <QuestionCard
+            host={question.pal}
+            ageLabel={ageLabel(question.ageYears)}
+            question={question.askText}
+            onReadAloud={() => speak(question.askText)}
+          />
         </View>
 
-        <View style={styles.tip}>
-          <BloopFace />
-          <AppText variant="body" style={styles.tipText}>
-            <AppText variant="bodyStrong">Then try: </AppText>
-            {SAMPLE.tip}
-          </AppText>
-        </View>
+        {saved ? (
+          <View style={styles.savedCard}>
+            <AppText variant="small" color={colors.inkSoft}>
+              Saved today
+            </AppText>
+            <AppText variant="label" style={styles.savedText}>
+              {child.name}’s answer is kept on this phone.
+            </AppText>
+            <View style={styles.player}>
+              <PlayButton audio={saved.audio} mimeType={saved.mimeType} durationMs={saved.durationMs} color={host.color} iconColor={onColor[host.colorName]} />
+            </View>
+          </View>
+        ) : (
+          <>
+            <View style={styles.tip}>
+              <BloopFace />
+              <AppText variant="body" style={styles.tipText}>
+                <AppText variant="bodyStrong">{tip.lead}</AppText>
+                {tip.rest}
+              </AppText>
+            </View>
 
-        <View style={styles.actions}>
-          <Button label={`Save ${SAMPLE.childName}’s answer`} icon={<MicIcon />} style={styles.save} />
-          <IconButton accessibilityLabel="Swap question" diameter={size.button} outlined>
-            <SwapIcon />
-          </IconButton>
-        </View>
+            <View style={styles.actions}>
+              <Button
+                label={`Save ${child.name}’s answer`}
+                icon={<MicIcon />}
+                style={styles.save}
+                disabled={starting}
+                onPress={() => record(child, question, 'today')}
+              />
+              <IconButton accessibilityLabel="Swap question" diameter={size.button} outlined>
+                <SwapIcon />
+              </IconButton>
+            </View>
+          </>
+        )}
       </ScrollView>
     </View>
   );
@@ -77,7 +118,6 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: space.screenX, paddingBottom: size.tabBar + 40 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerRight: { flexDirection: 'row', gap: space.s },
-  avatarLetter: { fontSize: 16 },
   dayLine: { marginTop: 16 },
   tip: {
     marginTop: 12,
@@ -92,4 +132,7 @@ const styles = StyleSheet.create({
   tipText: { flex: 1 },
   actions: { marginTop: 14, flexDirection: 'row', gap: 10 },
   save: { flex: 1 },
+  savedCard: { marginTop: 12, backgroundColor: colors.white, borderRadius: 24, padding: 18 },
+  savedText: { marginTop: 4, fontFamily: fonts.text800 },
+  player: { marginTop: 14 },
 });

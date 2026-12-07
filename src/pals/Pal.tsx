@@ -23,9 +23,15 @@ export const PALS: Record<
   arch: { label: 'Arch', category: 'Big ideas', color: colors.bubblegum, colorName: 'bubblegum' },
 };
 
-type Props = { name: PalName; width?: number; accessibilityLabel?: string };
+/**
+ * Moods drawn in the prototypes (F1-08 listening, F1-10 cheering, F1-14 relaxed).
+ * Only Tri's are drawn so far; the other pals show their normal face until theirs are.
+ */
+export type PalMood = 'normal' | 'listening' | 'cheering' | 'relaxed';
 
-export function Pal({ name, width = 112, accessibilityLabel }: Props) {
+type Props = { name: PalName; width?: number; accessibilityLabel?: string; mood?: PalMood };
+
+export function Pal({ name, width = 112, accessibilityLabel, mood = 'normal' }: Props) {
   const height = (width * 130) / 120;
   const ink = colors.ink;
   const label = accessibilityLabel ?? PALS[name].label;
@@ -46,6 +52,9 @@ export function Pal({ name, width = 112, accessibilityLabel }: Props) {
       {name === 'tri' && (
         <>
           <Path d="M44 104 v18 M76 104 v18" stroke={ink} strokeWidth={5} strokeLinecap="round" />
+          {mood === 'cheering' && (
+            <Path d="M24 70 L6 44 M96 70 L114 44" stroke={ink} strokeWidth={5} strokeLinecap="round" />
+          )}
           <Path
             d="M60 6 L114 104 L6 104 Z"
             fill={colors.tangerine}
@@ -53,8 +62,33 @@ export function Pal({ name, width = 112, accessibilityLabel }: Props) {
             strokeWidth={6}
             strokeLinejoin="round"
           />
-          <Circle cx={60} cy={66} r={17} fill={colors.white} />
-          <Circle cx={62} cy={68} r={7} fill={ink} />
+          {mood === 'normal' && (
+            <>
+              <Circle cx={60} cy={66} r={17} fill={colors.white} />
+              <Circle cx={62} cy={68} r={7} fill={ink} />
+            </>
+          )}
+          {mood === 'listening' && (
+            <>
+              <Circle cx={60} cy={64} r={18} fill={colors.white} />
+              <Circle cx={60} cy={60} r={8} fill={ink} />
+              <Circle cx={62.5} cy={57.5} r={2.4} fill={colors.white} />
+              <Ellipse cx={60} cy={92} rx={6} ry={5} fill={ink} />
+            </>
+          )}
+          {mood === 'cheering' && (
+            <>
+              <Circle cx={60} cy={62} r={17} fill={colors.white} />
+              <Path d="M52 62 q8 -8 16 0" stroke={ink} strokeWidth={5} fill="none" strokeLinecap="round" />
+              <Path d="M50 84 q10 10 20 0 z" fill={ink} />
+            </>
+          )}
+          {mood === 'relaxed' && (
+            <>
+              <Circle cx={60} cy={66} r={17} fill={colors.white} />
+              <Path d="M50 68 q10 8 20 0" stroke={ink} strokeWidth={5} fill="none" strokeLinecap="round" />
+            </>
+          )}
         </>
       )}
       {name === 'squish' && (

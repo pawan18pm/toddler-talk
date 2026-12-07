@@ -1,0 +1,50 @@
+import type { PalName } from '@/pals/Pal';
+
+/** What the app keeps on the phone (Day 1). The cloud copy arrives on Day 3. */
+export type Family = {
+  id: 'family';
+  /** ISO date the family was set up. "Day 12" on Today counts from here. */
+  createdAt: string;
+};
+
+export type Child = {
+  id: string;
+  name: string;
+  /** "2023-03-14" */
+  birthday: string;
+  pal: PalName;
+  /** Order the children were added. */
+  order: number;
+};
+
+export type Answer = {
+  id: string;
+  childId: string;
+  questionId: string;
+  /** The question's words as asked, with the name filled in. */
+  questionText: string;
+  /** Local calendar day it was recorded, "2026-12-07". */
+  dateKey: string;
+  /** ISO time it was recorded. */
+  recordedAt: string;
+  /** Whole years old on that day. */
+  ageYears: number;
+  durationMs: number;
+  /** "audio/webm", "audio/mp4"… whatever the phone recorded. */
+  mimeType: string;
+  /** The audio itself, as raw bytes (older iPhone Safari can't store Blobs). */
+  audio: ArrayBuffer;
+  favourite: boolean;
+};
+
+/** One interface; localStore.web.ts and localStore.native.ts implement it. */
+export type LocalStore = {
+  getFamily(): Promise<Family | null>;
+  saveFamily(family: Family): Promise<void>;
+  listChildren(): Promise<Child[]>;
+  saveChild(child: Child): Promise<void>;
+  listAnswers(): Promise<Answer[]>;
+  saveAnswer(answer: Answer): Promise<void>;
+  /** Ask the browser not to clear our data when space runs low. */
+  requestPersistence(): Promise<boolean>;
+};

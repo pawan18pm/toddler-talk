@@ -32,15 +32,18 @@ type ButtonProps = {
   icon?: ReactNode;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
+  disabled?: boolean;
 };
 
 /** Pill buttons: primary (Ink), secondary (White), ghost (no fill). */
-export function Button({ label, onPress, variant = 'primary', icon, style, accessibilityLabel }: ButtonProps) {
+export function Button({ label, onPress, variant = 'primary', icon, style, accessibilityLabel, disabled }: ButtonProps) {
   const fg = variant === 'primary' ? colors.white : colors.ink;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         styles.button,
@@ -48,6 +51,7 @@ export function Button({ label, onPress, variant = 'primary', icon, style, acces
         variant === 'secondary' && { backgroundColor: colors.white },
         variant === 'ghost' && { backgroundColor: 'transparent', height: size.buttonSmall },
         pressed && styles.pressed,
+        disabled && styles.disabled,
         style,
       ]}>
       {icon}
@@ -123,4 +127,5 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
   },
   pressed: { opacity: 0.75 },
+  disabled: { opacity: 0.4 },
 });

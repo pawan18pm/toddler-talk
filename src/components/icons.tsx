@@ -91,3 +91,37 @@ export function BloopFace({ size = 34 }: { size?: number }) {
     </Svg>
   );
 }
+
+export function BackIcon({ size = 20, color = colors.ink }: IconProps) {
+  return (
+    <Svg {...base(size, color)} strokeWidth={2.4}>
+      <Path d="M15 18l-6-6 6-6" />
+    </Svg>
+  );
+}
+
+export function PlayIcon({ size = 18, color = colors.ink }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
+      <Path d="M7 4v16l13-8z" />
+    </Svg>
+  );
+}
+
+export function PauseIcon({ size = 18, color = colors.ink }: IconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={color}>
+      <Rect x={6} y={4} width={4} height={16} rx={1} />
+      <Rect x={14} y={4} width={4} height={16} rx={1} />
+    </Svg>
+  );
+}
+
+export function MicOffIcon({ size = 40, color = colors.ink }: IconProps) {
+  return (
+    <Svg {...base(size, color)}>
+      <Rect x={9} y={3} width={6} height={12} rx={3} />
+      <Path d="M5 11a7 7 0 0 0 14 0M12 18v3M3 3l18 18" />
+    </Svg>
+  );
+}
