@@ -102,3 +102,18 @@ Append at the end of every session: what was **built**, **decided** and **assume
 
 **Assumed (to confirm)**
 - Today on a real Android phone matches prototype 2.2 (GATE 2, not yet checked on a phone).
+
+## 7 Dec 2026: laptop phone preview (portfolio addition)
+
+**Built**
+- `PhoneFrame` now shows the app inside a realistic phone on screens 600 px or wider: Ink bezel, side buttons, a status bar (9:41, signal, battery), the Dynamic Island on iPhones or a camera hole on Androids, and a home bar on iPhones. The screens pad themselves below the status bar through the safe-area insets, as on a real phone.
+- From 1000 px wide, a white "Preview" card sits beside the phone: six phone tiles (iPhone 16, iPhone 17, iPhone 17 Pro Max, Pixel 9, Galaxy S24, Redmi Note 13) and a Fit to window / Actual size switch. Both choices are remembered in the browser.
+- Background: Ocean. On phones (under 600 px) nothing changes.
+
+**Decided**
+- A portfolio addition, asked for by the user (modelled on a reference app's demo controls). It's not in `scope.md`, because it's presentation only.
+- Fit to window shrinks the whole phone evenly, never stretched or cropped. Actual size shows 1 point = 1 screen pixel, and the page scrolls.
+- Phone sizes are points = screen pixels ÷ pixel density, worked out from published resolutions: iPhone 16 393×852, iPhone 17 402×874, iPhone 17 Pro Max 440×956, Pixel 9 412×923, Galaxy S24 360×780, Redmi Note 13 393×873.
+
+**Assumed (to confirm)**
+- Device sizes are from memory of published specs, not checked against a live source.
