@@ -18,6 +18,12 @@ The simple plan, with every screen's tasks: [toddler talk · Build plan](https:/
 | 2 · Little Book and demo | Browse and play answers; a friend taps "Try the demo" with no sign-in | [ ] |
 | 3 · Accounts and story 🔒 | Sign in with Google on two phones and hear the same answer; case-study page live | [ ] |
 
+**Live link:** https://toddler-talk-blush.vercel.app (every push to `main` updates it).
+
+Day 1 progress:
+- [x] Put it online: GitHub repo, Vercel, security headers, phone-width view on laptops (7 Dec)
+- [ ] First-run screens and recording (next chat, Opus)
+
 ---
 
 ## 1. The words we use
@@ -67,11 +73,11 @@ The simple plan, with every screen's tasks: [toddler talk · Build plan](https:/
 
 | # | To do | Needed before | Done |
 |---|---|---|---|
-| Y1 | Set your git identity (`git config --global user.name` / `user.email`) | Any commit | [ ] |
+| Y1 | Set your git identity (`git config --global user.name` / `user.email`) | Any commit | [x] |
 | Y2 | Install **Expo Go** on your Android phone, run `npx expo start`, check Today against prototype 2.2 | Closing Session A | [ ] |
 | Y3 | 🔒 Read the plain-English access rules from Session B, and approve or ask questions | Closing Session B | [ ] |
 | Y4 | Install **Docker Desktop** (free), so the database can be tested for real | Closing Session B | [ ] |
-| Y5 | Create free **GitHub** and **Vercel** accounts (sign in to Vercel with GitHub) | Session C | [ ] |
+| Y5 | Create free **GitHub** and **Vercel** accounts (sign in to Vercel with GitHub) | Session C | [x] |
 | Y6 | Create a free **Supabase** account and a project in **Mumbai** | Session D | [ ] |
 | Y7 | Create a free **Google Cloud** OAuth client (Claude guides you) | Session D | [ ] |
 | — | ~~Brevo, Expo account, Android app ID, signing key~~ → moved to the bonus APK slice | Bonus | — |
@@ -94,11 +100,11 @@ The simple plan, with every screen's tasks: [toddler talk · Build plan](https:/
 - [ ] Committed
 
 ### Session C · Put it online (GitHub + Vercel) 🔒 · Sonnet
-- [ ] GATE 1: plan approved
-- [ ] Built: private GitHub repo, Vercel project, `vercel.json` (one-page app + security headers)
-- [ ] GATE 2: you opened the live link on your phone (Android Chrome or iPhone Safari)
-- [ ] GATE 3: no secrets in the repo
-- [ ] Committed
+- [x] GATE 1: plan approved
+- [x] Built: private GitHub repo, Vercel project, `vercel.json` (one-page app + security headers), phone-width view on laptops; GitHub secret scanning and Dependabot on
+- [ ] GATE 2: you opened the live link on your phone (Android Chrome or iPhone Safari). Opened on a laptop ✔; phone still to check.
+- [ ] GATE 3: no secrets in the repo. Claude's scan of all 186 files found none; you confirm.
+- [x] Committed
 
 ### Session D · Google sign-in 🔒 · Opus
 - [ ] GATE 1: plan approved
@@ -125,7 +131,7 @@ The simple plan, with every screen's tasks: [toddler talk · Build plan](https:/
 
 | Slice | Journey | You'll be able to… | Status |
 |---|---|---|---|
-| 0 | Foundation | Open the live website and sign in with Google | 🟡 In progress (A built, B built, C–E to do) |
+| 0 | Foundation | Open the live website and sign in with Google | 🟡 In progress (A built, B built, C live, D–E to do) |
 | 1 | First run | Record and keep your child's first answer, back it up | ⚪ Not started |
 | 2 | Daily loop | Get the daily nudge, swap, record, keep | ⚪ |
 | 3 | Relive and share | Play memories, and send one to Grandma | ⚪ |

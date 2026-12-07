@@ -7,6 +7,8 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { PhoneFrame } from '@/components/PhoneFrame';
+
 // Keep the splash screen up until the fonts are ready, so no screen ever shows in the wrong font.
 SplashScreen.preventAutoHideAsync();
 
@@ -30,7 +32,9 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
-      <Slot />
+      <PhoneFrame>
+        <Slot />
+      </PhoneFrame>
     </SafeAreaProvider>
   );
 }

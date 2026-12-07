@@ -85,3 +85,20 @@ Append at the end of every session: what was **built**, **decided** and **assume
 **Assumed (to confirm)**
 - 🔒 The demo family is built into the app and never touches the server. This replaces the open question about anonymous sign-in for demo visitors.
 - Demo voices, case-study results before testing, and the site address are open questions in the doc.
+
+## 7 Dec 2026: Day 1, put it online (Slice 0, Session C)
+
+**Built**
+- First commit (186 files) on `main`, pushed to the private repo `github.com/pawan18pm/toddler-talk`. A secret scan before the first save found nothing; `.env.example` holds empty values only.
+- `vercel.json`: builds with `npx expo export --platform web`, publishes `dist`, sends every address to `index.html`, and sets security headers (Content Security Policy, nosniff, Referrer-Policy, X-Frame-Options DENY, Permissions-Policy with the microphone for our own site only). Checked on the live site; reloading `/book` works, with no console errors.
+- Live at https://toddler-talk-blush.vercel.app (Vercel Hobby). GitHub secret scanning and Dependabot alerts turned on by the user.
+- `src/components/PhoneFrame.tsx`, used in `src/app/_layout.tsx`: on screens 600 px or wider (laptops), the app shows at phone size (390 wide, up to 844 tall, rounded corners) centred on an Ink backdrop. Phones are unchanged. It decides by screen width, not platform.
+
+**Decided**
+- Branch renamed `master` → `main`; `main` is production on Vercel.
+- `supabase/` (Session B) is committed as a backup. Nothing applies it until Day 3, and its access rules still need the user's 🔒 approval.
+- CSP allows inline styles (`style-src 'unsafe-inline'`), which React Native Web needs; scripts are our own files only. Supabase is already allowed for Day 3.
+- Install-as-app (web app manifest, Home Screen icon) was offered and not taken today.
+
+**Assumed (to confirm)**
+- Today on a real Android phone matches prototype 2.2 (GATE 2, not yet checked on a phone).
