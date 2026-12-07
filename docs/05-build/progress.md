@@ -74,7 +74,7 @@ Day 1 progress:
 | # | To do | Needed before | Done |
 |---|---|---|---|
 | Y1 | Set your git identity (`git config --global user.name` / `user.email`) | Any commit | [x] |
-| Y2 | Install **Expo Go** on your Android phone, run `npx expo start`, check Today against prototype 2.2 | Closing Session A | [ ] |
+| Y2 | Install **Expo Go** on your Android phone, run `npx expo start`, check Today against prototype 2.2 | Closing Session A | [x] (checked on the live site in Android Chrome instead, 7 Dec) |
 | Y3 | 🔒 Read the plain-English access rules from Session B, and approve or ask questions | Closing Session B | [ ] |
 | Y4 | Install **Docker Desktop** (free), so the database can be tested for real | Closing Session B | [ ] |
 | Y5 | Create free **GitHub** and **Vercel** accounts (sign in to Vercel with GitHub) | Session C | [x] |
@@ -89,8 +89,8 @@ Day 1 progress:
 ### Session A · App skeleton and design system
 - [x] Built: Expo app, tabs (Today, Questions, Book), Version 2 tokens, fonts, four pals, buttons, question card, tab bar
 - [x] Claude's checks: typecheck ✔ lint ✔ web build ✔
-- [ ] GATE 2: you checked Today on your phone against prototype 2.2 (Y2)
-- [ ] Committed
+- [x] GATE 2: you checked Today on your phone against prototype 2.2 (Y2), on the live site, 7 Dec
+- [x] Committed
 
 ### Session B · Database: tables, access rules, questions 🔒
 - [x] Built (in a separate session): 16 tables, access rules on all 16, private audio storage, 60 questions, 143 automated checks
@@ -102,7 +102,7 @@ Day 1 progress:
 ### Session C · Put it online (GitHub + Vercel) 🔒 · Sonnet
 - [x] GATE 1: plan approved
 - [x] Built: private GitHub repo, Vercel project, `vercel.json` (one-page app + security headers), phone-width view on laptops; GitHub secret scanning and Dependabot on
-- [ ] GATE 2: you opened the live link on your phone (Android Chrome or iPhone Safari). Opened on a laptop ✔; phone still to check.
+- [x] GATE 2: you opened the live link on your phone (Android Chrome or iPhone Safari): "looks right", 7 Dec.
 - [ ] GATE 3: no secrets in the repo. Claude's scan of all 186 files found none; you confirm.
 - [x] Committed
 
