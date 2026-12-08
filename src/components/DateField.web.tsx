@@ -29,7 +29,10 @@ export function DateField({
         min={min}
         max={max}
         aria-label={accessibilityLabel}
+        // Phone browsers differ in which event a picked date fires, so listen to all three.
         onChange={(e) => onChange(e.currentTarget.value)}
+        onInput={(e) => onChange(e.currentTarget.value)}
+        onBlur={(e) => onChange(e.currentTarget.value)}
         style={{
           boxSizing: 'border-box',
           width: '100%',

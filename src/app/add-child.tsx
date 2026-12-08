@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 import { DateField } from '@/components/DateField';
 import { Screen } from '@/components/Screen';
 import { StepHeader } from '@/components/StepHeader';
+import { useShortScreen } from '@/components/useShortScreen';
 import { AppText, Button, Chip } from '@/components/ui';
 import { dateKey, now } from '@/lib/now';
 import { Pal, PALS, type PalName } from '@/pals/Pal';
@@ -20,6 +21,8 @@ const ORDER: PalName[] = ['bloop', 'tri', 'squish', 'arch'];
 
 export default function AddChildScreen() {
   const { children, addChild } = useFamily();
+  // Tighter spacing on short phones, so the form and its buttons fit without scrolling.
+  const short = useShortScreen();
   const taken = useMemo(() => new Set(children.map((c) => c.pal)), [children]);
   const firstFree = ORDER.find((p) => !taken.has(p)) ?? 'bloop';
 
@@ -40,6 +43,18 @@ export default function AddChildScreen() {
   const age = birthdayOk ? ageInYears(birthday, today) : null;
 
   const who = trimmed || null;
+  // When Done is grey, say what's missing instead of leaving a silent grey button.
+  const missing = canFinish
+    ? null
+    : !trimmed
+      ? birthday
+        ? 'Add a name to go on.'
+        : 'Add a name and birthday to go on.'
+      : !birthday
+        ? `Add ${trimmed}’s birthday to go on.`
+        : !birthdayOk
+          ? 'Pick a birthday from the last few years to go on.'
+          : 'Pick a pal no one has yet to go on.';
   const palQuestion = who ? `Pick ${who}’s pal` : 'Pick a pal';
 
   const save = async () => {
@@ -67,12 +82,17 @@ export default function AddChildScreen() {
     <Screen
       footer={
         <>
+          {missing && (
+            <AppText variant="label" style={styles.missing} accessibilityRole="text">
+              {missing}
+            </AppText>
+          )}
           <Button label="+ Add another child" variant="secondary" onPress={addAnother} disabled={!formFilled || saving} style={styles.another} />
           <Button label="Done" onPress={done} disabled={!canFinish || saving} />
         </>
       }>
       <StepHeader step={2} of={2} backTo="/pals" />
-      <AppText variant="title" accessibilityRole="header" style={styles.title}>
+      <AppText variant="title" accessibilityRole="header" style={[styles.title, short && styles.titleShort]}>
         Add your child
       </AppText>
       <AppText variant="body" style={styles.sub}>
@@ -87,7 +107,7 @@ export default function AddChildScreen() {
         </View>
       )}
 
-      <View style={styles.fields}>
+      <View style={[styles.fields, short && styles.fieldsShort]}>
         <View style={styles.field}>
           <AppText variant="label" style={styles.fieldLabel}>
             Name
@@ -114,7 +134,7 @@ export default function AddChildScreen() {
         )}
       </View>
 
-      <AppText variant="label" style={styles.palLabel}>
+      <AppText variant="label" style={[styles.palLabel, short && styles.palLabelShort]}>
         {palQuestion}
       </AppText>
       <View style={styles.palRow} accessibilityRole="radiogroup" accessibilityLabel={palQuestion}>
@@ -129,8 +149,8 @@ export default function AddChildScreen() {
               accessibilityState={{ checked: selected, disabled: isTaken }}
               disabled={isTaken}
               onPress={() => setPal(p)}
-              style={[styles.palButton, selected && styles.palSelected, isTaken && styles.palTaken]}>
-              <Pal name={p} width={48} />
+              style={[styles.palButton, short && styles.palButtonShort, selected && styles.palSelected, isTaken && styles.palTaken]}>
+              <Pal name={p} width={short ? 40 : 48} />
             </Pressable>
           );
         })}
@@ -141,9 +161,11 @@ export default function AddChildScreen() {
 
 const styles = StyleSheet.create({
   title: { marginTop: 26, fontSize: 30, lineHeight: 33 },
+  titleShort: { marginTop: 14, fontSize: 26, lineHeight: 29 },
   sub: { marginTop: 8, fontSize: 16, lineHeight: 22 },
   added: { marginTop: 16, flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
   fields: { marginTop: 22, gap: 14 },
+  fieldsShort: { marginTop: 14, gap: 10 },
   field: { gap: 6 },
   fieldLabel: { fontFamily: fonts.text800 },
   input: {
@@ -156,6 +178,7 @@ const styles = StyleSheet.create({
     color: colors.ink,
   },
   palLabel: { marginTop: 20, fontFamily: fonts.text800 },
+  palLabelShort: { marginTop: 12 },
   palRow: { marginTop: space.s, flexDirection: 'row', gap: 10 },
   palButton: {
     flex: 1,
@@ -165,7 +188,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  palButtonShort: { height: 62 },
   palSelected: { borderWidth: 3, borderColor: colors.ink },
   palTaken: { opacity: 0.35 },
   another: { height: 52 },
+  missing: { textAlign: 'center' },
 });

@@ -3,9 +3,10 @@ import { StyleSheet, View } from 'react-native';
 
 import { ChildAvatar } from '@/components/ChildAvatar';
 import { MicIcon } from '@/components/icons';
-import { QUESTION_CARD_TOP_SPACE, QuestionCard } from '@/components/QuestionCard';
+import { QuestionCard, questionCardTopSpace } from '@/components/QuestionCard';
 import { LoadingScreen, Screen } from '@/components/Screen';
 import { AppText, Button } from '@/components/ui';
+import { useShortScreen } from '@/components/useShortScreen';
 import { ageLabel } from '@/questions/pick';
 import { speak } from '@/speech/speech';
 import { useFamily } from '@/state/FamilyProvider';
@@ -16,6 +17,8 @@ import { colors, radius } from '@/theme/theme';
 export default function FirstQuestionScreen() {
   const { loading, children, todaysQuestion } = useFamily();
   const { record, starting } = useRecordFlow();
+  // Smaller card on short phones, so the screen fits without scrolling.
+  const short = useShortScreen();
 
   if (loading) return <LoadingScreen />;
   const child = children[0];
@@ -39,19 +42,20 @@ export default function FirstQuestionScreen() {
         <AppText variant="wordmark">toddler talk</AppText>
         <ChildAvatar child={child} label={`Asking ${child.name}`} />
       </View>
-      <AppText variant="label" style={styles.kicker}>
+      <AppText variant="label" style={[styles.kicker, short && styles.kickerShort]}>
         Your first one
       </AppText>
       <AppText variant="title" accessibilityRole="header" style={styles.title}>
         Let’s try one now
       </AppText>
 
-      <View style={{ marginTop: QUESTION_CARD_TOP_SPACE }}>
+      <View style={{ marginTop: questionCardTopSpace(short) }}>
         <QuestionCard
           host={question.pal}
           ageLabel={ageLabel(question.ageYears)}
           question={question.askText}
           onReadAloud={() => speak(question.askText)}
+          compact={short}
         />
       </View>
 
@@ -68,6 +72,7 @@ export default function FirstQuestionScreen() {
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   kicker: { marginTop: 16 },
+  kickerShort: { marginTop: 8 },
   title: { marginTop: 2 },
   tip: {
     marginTop: 12,
