@@ -23,7 +23,18 @@ export default function FirstQuestionScreen() {
   const question = todaysQuestion(child);
 
   return (
-    <Screen>
+    <Screen
+      footer={
+        <>
+          <Button
+            label={`Record ${child.name}’s answer`}
+            icon={<MicIcon />}
+            disabled={starting}
+            onPress={() => record(child, question, 'first-question')}
+          />
+          <Button label="Not right now" variant="ghost" onPress={() => router.push('/not-now')} />
+        </>
+      }>
       <View style={styles.header}>
         <AppText variant="wordmark">toddler talk</AppText>
         <ChildAvatar child={child} label={`Asking ${child.name}`} />
@@ -50,16 +61,6 @@ export default function FirstQuestionScreen() {
           Ask it your way. Then press record while {child.name} answers.
         </AppText>
       </View>
-
-      <View style={styles.actions}>
-        <Button
-          label={`Record ${child.name}’s answer`}
-          icon={<MicIcon />}
-          disabled={starting}
-          onPress={() => record(child, question, 'first-question')}
-        />
-        <Button label="Not right now" variant="ghost" onPress={() => router.push('/not-now')} />
-      </View>
     </Screen>
   );
 }
@@ -75,5 +76,4 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 14,
   },
-  actions: { marginTop: 'auto', paddingTop: 24, gap: 8 },
 });

@@ -8,6 +8,9 @@ import { colors, space } from '@/theme/theme';
  * A full-height screen in one of the brand colours, padded below the status
  * bar like the prototypes (390 × 844). It scrolls on short phones, and a child
  * with `marginTop: 'auto'` sits at the bottom on tall ones.
+ *
+ * `footer` (the main buttons) is pinned to the bottom, outside the scroll, so
+ * it's always on screen even on short phones; the rest scrolls above it.
  */
 export function Screen({
   background = colors.sunshine,
@@ -15,6 +18,7 @@ export function Screen({
   bottom = 32,
   sides = space.screenX,
   style,
+  footer,
   children,
 }: {
   background?: string;
@@ -22,6 +26,7 @@ export function Screen({
   bottom?: number;
   sides?: number;
   style?: StyleProp<ViewStyle>;
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
@@ -30,13 +35,16 @@ export function Screen({
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          { paddingTop: insets.top + top, paddingBottom: insets.bottom + bottom, paddingHorizontal: sides },
+          { paddingTop: insets.top + top, paddingBottom: footer ? space.l : insets.bottom + bottom, paddingHorizontal: sides },
           style,
         ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
         {children}
       </ScrollView>
+      {footer && (
+        <View style={[styles.footer, { paddingBottom: insets.bottom + space.xl, paddingHorizontal: sides }]}>{footer}</View>
+      )}
     </View>
   );
 }
@@ -49,4 +57,5 @@ export function LoadingScreen() {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { flexGrow: 1 },
+  footer: { paddingTop: space.m, gap: 10 },
 });

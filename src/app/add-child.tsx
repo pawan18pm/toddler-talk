@@ -64,7 +64,13 @@ export default function AddChildScreen() {
   };
 
   return (
-    <Screen>
+    <Screen
+      footer={
+        <>
+          <Button label="+ Add another child" variant="secondary" onPress={addAnother} disabled={!formFilled || saving} style={styles.another} />
+          <Button label="Done" onPress={done} disabled={!canFinish || saving} />
+        </>
+      }>
       <StepHeader step={2} of={2} backTo="/pals" />
       <AppText variant="title" accessibilityRole="header" style={styles.title}>
         Add your child
@@ -129,11 +135,6 @@ export default function AddChildScreen() {
           );
         })}
       </View>
-
-      <View style={styles.actions}>
-        <Button label="+ Add another child" variant="secondary" onPress={addAnother} disabled={!formFilled || saving} style={styles.another} />
-        <Button label="Done" onPress={done} disabled={!canFinish || saving} />
-      </View>
     </Screen>
   );
 }
@@ -166,6 +167,5 @@ const styles = StyleSheet.create({
   },
   palSelected: { borderWidth: 3, borderColor: colors.ink },
   palTaken: { opacity: 0.35 },
-  actions: { marginTop: 'auto', paddingTop: 24, gap: 10 },
   another: { height: 52 },
 });

@@ -21,7 +21,14 @@ export default function WelcomeScreen() {
     router.replace('/');
   };
   return (
-    <Screen sides={space.xxl}>
+    <Screen
+      sides={space.xxl}
+      footer={
+        <>
+          <Button label="Get started" onPress={() => router.push('/pals')} />
+          <Button label="Try the demo" variant="secondary" accessibilityLabel="Try the demo with a sample family" onPress={tryDemo} />
+        </>
+      }>
       <AppText variant="wordmark">toddler talk</AppText>
 
       <View style={styles.pals} aria-hidden>
@@ -45,11 +52,6 @@ export default function WelcomeScreen() {
       <AppText variant="body" style={styles.sub}>
         Ask, laugh, record. The pals bring the questions.
       </AppText>
-
-      <View style={styles.actions}>
-        <Button label="Get started" onPress={() => router.push('/pals')} />
-        <Button label="Try the demo" variant="secondary" accessibilityLabel="Try the demo with a sample family" onPress={tryDemo} />
-      </View>
     </Screen>
   );
 }
@@ -59,5 +61,4 @@ const styles = StyleSheet.create({
   pal: { position: 'absolute' },
   headline: { marginTop: 34, fontSize: 32, lineHeight: 35 },
   sub: { marginTop: 12, fontSize: 16, lineHeight: 23 },
-  actions: { marginTop: 'auto', paddingTop: 24, gap: 10 },
 });
