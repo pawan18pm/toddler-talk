@@ -133,5 +133,5 @@ Append at the end of every session: what was **built**, **decided** and **assume
 - GATE 2: the user opened the live link on their phone, recorded an answer and heard it back: "it's nice", 8 Dec.
 
 **Assumed (to confirm)**
-- The iPhone Safari check for Day 1 was not mentioned. It's still owed before Day 1 counts as fully done.
+- ~~iPhone Safari check owed~~ Done: the user confirmed Day 1 works in iPhone Safari too, 8 Dec.
 - 🔒 Child names, birthdays and audio are kept only on the phone so far. Checklist §6 (children's data, DPDP Act) is reviewed when Day 3 adds the back-up.
