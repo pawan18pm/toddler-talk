@@ -28,9 +28,9 @@ This is now a **portfolio project, live on Vercel**. These override anything bel
 | Slice | Journey | Status |
 |---|---|---|
 | 0 | Foundation | In progress: A done, B built (needs 🔒 review), C live at toddler-talk-blush.vercel.app (phone check left). Now following the 3-day plan in `progress.md` §0; D (Google sign-in) is Day 3. |
-| 1 | Flow 1 · First run (core: proves the idea) | Not started |
+| 1 | Flow 1 · First run (core: proves the idea) | Day 1 done on the phone (8 Dec): first-run screens, record and save on the phone. Cloud back-up waits for Day 3; iPhone Safari check left. |
 | 2 | Flow 2 · The daily loop | Not started |
-| 3 | Flow 5 · Relive and share | Not started |
+| 3 | Flow 5 · Relive and share | Day 2 next: Little Book and "Try the demo" |
 | 4 | Flow 3 · Several children | Not started |
 | 5 | Flow 8 · Sign in and join | Not started |
 | 6 | Flow 7 · Questions and settings | Not started |

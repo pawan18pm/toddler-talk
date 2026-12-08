@@ -117,3 +117,21 @@ Append at the end of every session: what was **built**, **decided** and **assume
 
 **Assumed (to confirm)**
 - Device sizes are from memory of published specs, not checked against a live source.
+
+## 8 Dec 2026: Day 1 closed (first-run screens and recording)
+
+**Built**
+- (Committed 7 Dec in 9d22371.) First-run screens 1.1, 1.2, 1.3, 1.6, 1.8, 1.9, 1.10, 1.14, 1.16 and Today (2.2). Answers are recorded with the browser's MediaRecorder and kept on the phone (IndexedDB). Nothing leaves the phone until Day 3.
+- `.claude/agents/rules-checker.md`: a read-only checker on the Haiku model. It runs typecheck, lint and tests, then checks changed files against the `CLAUDE.md` rules and lists 🔒 items. It never edits.
+
+**Decided**
+- **Jest, jest-expo and @types/jest** (dev only) were added for the logic tests named in `architecture.md` (question pick, age bands, one-nudge rule). They come with Expo's own test setup, ship nothing to phones, and run only on the laptop.
+- `Date.now()` stays in the recording timers (`record.tsx`, `recorder.web.ts`, `FamilyProvider.tsx` `startedAt`, the ID generator). They measure how long a take lasts, not the calendar date, so the tester fast-forward doesn't need to move them. Calendar dates go through `now()`.
+
+**Checked**
+- Rules-checker on 9d22371: typecheck, lint and 12/12 tests pass; no colour, font, platform, secret or unsafe-HTML problems.
+- GATE 2: the user opened the live link on their phone, recorded an answer and heard it back: "it's nice", 8 Dec.
+
+**Assumed (to confirm)**
+- The iPhone Safari check for Day 1 was not mentioned. It's still owed before Day 1 counts as fully done.
+- 🔒 Child names, birthdays and audio are kept only on the phone so far. Checklist §6 (children's data, DPDP Act) is reviewed when Day 3 adds the back-up.

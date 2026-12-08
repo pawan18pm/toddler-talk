@@ -14,7 +14,7 @@ The simple plan, with every screen's tasks: [toddler talk · Build plan](https:/
 
 | Day | You'll be able to… | Done |
 |---|---|---|
-| 1 · It's live, and it records | Open the live link, record your daughter's answer, reopen and hear it | [ ] |
+| 1 · It's live, and it records | Open the live link, record your daughter's answer, reopen and hear it | [x] (on your phone, 8 Dec; iPhone Safari still to check) |
 | 2 · Little Book and demo | Browse and play answers; a friend taps "Try the demo" with no sign-in | [ ] |
 | 3 · Accounts and story 🔒 | Sign in with Google on two phones and hear the same answer; case-study page live | [ ] |
 
@@ -22,7 +22,10 @@ The simple plan, with every screen's tasks: [toddler talk · Build plan](https:/
 
 Day 1 progress:
 - [x] Put it online: GitHub repo, Vercel, security headers, phone-width view on laptops (7 Dec)
-- [ ] First-run screens and recording (next chat, Opus)
+- [x] First-run screens and recording: built 7 Dec; rules-checker passed; you recorded and heard it on the live link, 8 Dec
+
+Day 2 progress:
+- [ ] Little Book, Swap and "Try the demo" (plan next)
 
 ---
 
