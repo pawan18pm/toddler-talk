@@ -15,7 +15,7 @@ The simple plan, with every screen's tasks: [toddler talk · Build plan](https:/
 | Day | You'll be able to… | Done |
 |---|---|---|
 | 1 · It's live, and it records | Open the live link, record your daughter's answer, reopen and hear it | [x] (Android Chrome and iPhone Safari, 8 Dec) |
-| 2 · Little Book and demo | Browse and play answers; a friend taps "Try the demo" with no sign-in | [ ] |
+| 2 · Little Book and demo | Browse and play answers; a friend taps "Try the demo" with no sign-in | [x] (live, checked on your phone, 8 Dec) |
 | 3 · Accounts and story 🔒 | Sign in with Google on two phones and hear the same answer; case-study page live | [ ] |
 
 **Live link:** https://toddler-talk-blush.vercel.app (every push to `main` updates it).
@@ -25,7 +25,15 @@ Day 1 progress:
 - [x] First-run screens and recording: built 7 Dec; rules-checker passed; you recorded and heard it on the live link in Android Chrome and iPhone Safari, 8 Dec
 
 Day 2 progress:
-- [ ] Little Book, Swap and "Try the demo" (plan next)
+- [x] GATE 1: plan approved (demo voices: recorded clips; week strip under the Book title)
+- [x] Built: Little Book, Play a memory, Swap with Undo, Try the demo (in memory only), 8 demo clips
+- [x] Claude's checks: rules-checker, typecheck, lint, 21/21 tests, web build
+- [x] GATE 2: you tested on the live site: "Everything works", 8 Dec (after fixes for short screens and Add your child)
+- [x] GATE 3 🔒: you approved how the demo is kept apart, 8 Dec
+- [x] Committed and live
+
+Next after Day 3 (decided 8 Dec):
+- [ ] Questions tab only, from Slice 6: browse by pal, star, "Ask today" (about one session, saved on the phone). The rest of Slice 6 (settings) waits.
 
 ---
 

@@ -135,3 +135,34 @@ Append at the end of every session: what was **built**, **decided** and **assume
 **Assumed (to confirm)**
 - ~~iPhone Safari check owed~~ Done: the user confirmed Day 1 works in iPhone Safari too, 8 Dec.
 - 🔒 Child names, birthdays and audio are kept only on the phone so far. Checklist §6 (children's data, DPDP Act) is reviewed when Day 3 adds the back-up.
+
+## 8 Dec 2026: Day 2 closed (Little Book, Swap, Try the demo)
+
+**Built**
+- Little Book (5.1) with a week strip under the title (pal shape on days with an answer, dashed circles otherwise), All / Favourites, and memory cards, newest first. Empty Book (5.9). Commit 846a09f.
+- Play a memory (5.2): date, age, category, question, words, big player and favourite heart. Back always goes to the Book.
+- Swap with Undo on Today (2.3): `swapQuestion()` in `pick.ts` picks from the same age band, hosted by the next pal, never one already shown that day. Unit tests added.
+- 🔒 Try the demo: a sample family (Maya, 3, 8 answers over two weeks, 3 favourites) built into the app (`src/demo/sampleFamily.ts`) and held in an in-memory store (`src/storage/memoryStore.ts`). `FamilyProvider` sends every read and write through one `store`: the phone's IndexedDB for the family, the memory store for the demo. Leave demo or a reload throws it away.
+- 8 demo clips recorded by the user (adult voice, Windows Sound Recorder, .m4a) in `public/demo/`, served from our own site.
+- Phone fixes after testing (ef99370, f8f721d, 56ce9b4): main buttons pinned to the bottom of Welcome, Add your child and First question; on screens under 720 points tall these screens tighten so they fit without scrolling; the birthday field listens to change, input and blur; Add your child says what's missing while Done is grey, and Done now comes before "+ Add another child".
+
+**Decided**
+- Demo voices: recorded sample clips (user's choice), short toddler-style lines. They're public files, so an adult voice was used.
+- Week strip goes under the Book title (prototype 5.1 had none; story 5.1 asks for one).
+- Then & now chip, Edit words and Share aren't shown until they exist (X4).
+- Done before "+ Add another child" on Add your child, asked for by the user (prototype F1-03 had it second).
+- New theme token `glass` (unselected chips on Ocean, from prototype 5.1). No new packages.
+- Next after Day 3: the Questions tab only (browse by pal, star, Ask today), from Slice 6. Settings wait.
+- "Try the demo" is mainly for the portfolio (recruiters and friends), and can also show a new parent what a Book looks like.
+
+**Checked**
+- Rules-checker: typecheck, lint and 21/21 tests pass. Its one finding (questions set in Figtree) was fixed: questions are in Unbounded.
+- In the browser: after using the demo (including a favourite), the real family's IndexedDB rows were unchanged and the app returned to that family's Today; with no family, IndexedDB stayed empty.
+- GATE 2: the user tested on the live site on their phone: "Everything works", 8 Dec.
+- GATE 3 🔒: the user approved how the demo is kept apart, 8 Dec.
+
+**Assumed (to confirm)**
+- Swaps are kept in memory for the day; a reload goes back to the day's first question.
+- Switching children on the Book waits for Slice 4; the avatar does nothing yet.
+- Demo clips are from Windows Sound Recorder (fragmented MP4). The user reported everything works on their phone; a separate Android Chrome pass wasn't reported.
+- Native (APK) playback is still a stub; demo clips and saved answers play on the website only until the bonus APK slice.

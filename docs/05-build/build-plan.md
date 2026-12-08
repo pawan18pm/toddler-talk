@@ -29,8 +29,8 @@ This is now a **portfolio project, live on Vercel**. These override anything bel
 |---|---|---|
 | 0 | Foundation | In progress: A done, B built (needs 🔒 review), C live at toddler-talk-blush.vercel.app (phone check left). Now following the 3-day plan in `progress.md` §0; D (Google sign-in) is Day 3. |
 | 1 | Flow 1 · First run (core: proves the idea) | Day 1 done on the phone (8 Dec): first-run screens, record and save on the phone. Checked in Android Chrome and iPhone Safari. Cloud back-up waits for Day 3. |
-| 2 | Flow 2 · The daily loop | Not started |
-| 3 | Flow 5 · Relive and share | Day 2 next: Little Book and "Try the demo" |
+| 2 | Flow 2 · The daily loop | Swap with Undo done on Day 2 (8 Dec). The rest (nudges, Listen back, transcription) is Later. |
+| 3 | Flow 5 · Relive and share | Day 2 done (8 Dec): Little Book, Play a memory, favourites, Empty Book, and "Try the demo". Sharing, Edit words, Then & now and the offline cache are Later. |
 | 4 | Flow 3 · Several children | Not started |
 | 5 | Flow 8 · Sign in and join | Not started |
 | 6 | Flow 7 · Questions and settings | Not started |
