@@ -53,7 +53,7 @@ export default function AddChildScreen() {
       : !birthday
         ? `Add ${trimmed}’s birthday to go on.`
         : !birthdayOk
-          ? 'Pick a birthday from the last few years to go on.'
+          ? 'Change the birthday above to go on.'
           : 'Pick a pal no one has yet to go on.';
   const palQuestion = who ? `Pick ${who}’s pal` : 'Pick a pal';
 
@@ -87,8 +87,9 @@ export default function AddChildScreen() {
               {missing}
             </AppText>
           )}
-          <Button label="+ Add another child" variant="secondary" onPress={addAnother} disabled={!formFilled || saving} style={styles.another} />
+          {/* Done comes first: it's the main way on (asked for 8 Dec; the prototype had it second). */}
           <Button label="Done" onPress={done} disabled={!canFinish || saving} />
+          <Button label="+ Add another child" variant="secondary" onPress={addAnother} disabled={!formFilled || saving} style={styles.another} />
         </>
       }>
       <StepHeader step={2} of={2} backTo="/pals" />
@@ -130,7 +131,10 @@ export default function AddChildScreen() {
         </View>
         {age !== null && <AppText variant="label">{ageLine(age)}</AppText>}
         {birthday !== '' && !birthdayOk && (
-          <AppText variant="label">Pick a birthday from the last few years.</AppText>
+          <AppText variant="label">
+            toddler talk is for young children. Pick a birthday after{' '}
+            {new Date(`${minDate}T00:00`).toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}.
+          </AppText>
         )}
       </View>
 
