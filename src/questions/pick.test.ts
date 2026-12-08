@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { QUESTIONS } from './bank';
-import { ageBand, ageInYears, ageLine, fillName, pickTodaysQuestion, type PickInput } from './pick';
+import { ageBand, ageInYears, ageLine, fillName, PAL_ROTATION, pickTodaysQuestion, swapQuestion, type PickInput } from './pick';
 
 const base: PickInput = {
   childId: 'child-1',
@@ -87,5 +87,40 @@ describe('pickTodaysQuestion', () => {
     expect(fillName('Then tell {name} yours.', 'Maya')).toBe('Then tell Maya yours.');
     const picked = pickTodaysQuestion(base);
     expect(picked.askTip).not.toContain('{name}');
+  });
+});
+
+describe('swapQuestion', () => {
+  it('gives another question from the same age band, hosted by the next pal', () => {
+    const first = pickTodaysQuestion(base);
+    const swapped = swapQuestion(base, [first.id]);
+    expect(swapped.id).not.toBe(first.id);
+    expect(swapped.band).toBe(first.band);
+    const next = PAL_ROTATION[(PAL_ROTATION.indexOf(first.pal) + 1) % 4];
+    expect(swapped.pal).toBe(next);
+  });
+
+  it('never repeats a question already shown today', () => {
+    const shown = [pickTodaysQuestion(base).id];
+    for (let i = 0; i < 10; i++) shown.push(swapQuestion(base, shown).id);
+    expect(new Set(shown).size).toBe(shown.length);
+  });
+
+  it('skips answered questions while others are left', () => {
+    const first = pickTodaysQuestion(base);
+    const wouldBe = swapQuestion(base, [first.id]);
+    const again = swapQuestion({ ...base, answeredIds: [wouldBe.id] }, [first.id]);
+    expect(again.id).not.toBe(wouldBe.id);
+  });
+
+  it('keeps going after every question in the band has been shown', () => {
+    const band = QUESTIONS.filter((q) => q.band === '3-4' && !q.siblingsOnly).map((q) => q.id);
+    const swapped = swapQuestion(base, band);
+    expect(swapped.band).toBe('3-4');
+    expect(swapped.id).not.toBe(band[band.length - 1]);
+  });
+
+  it('fills in the child’s name', () => {
+    expect(swapQuestion(base, []).askTip).not.toContain('{name}');
   });
 });

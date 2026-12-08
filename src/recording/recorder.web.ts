@@ -1,4 +1,4 @@
-import type { MicHelp, Playback, Recorder, StartResult, Take } from './types';
+import type { ClipSource, MicHelp, Playback, Recorder, StartResult, Take } from './types';
 
 /**
  * Recording in the browser with the built-in MediaRecorder (no install).
@@ -98,9 +98,10 @@ function createRecorder(): Recorder {
 
 export const recorder: Recorder = createRecorder();
 
-export function createPlayback(audio: ArrayBuffer, mimeType: string): Playback {
-  const url = URL.createObjectURL(new Blob([audio], { type: mimeType }));
-  const el = new Audio(url);
+export function createPlayback(source: ClipSource): Playback {
+  // Saved bytes get a temporary blob: address; demo clips already have one on our own site.
+  const blobUrl = 'uri' in source ? null : URL.createObjectURL(new Blob([source.audio], { type: source.mimeType }));
+  const el = new Audio(blobUrl ?? ('uri' in source ? source.uri : ''));
   el.preload = 'auto';
   return {
     play: () => el.play(),
@@ -111,7 +112,7 @@ export function createPlayback(audio: ArrayBuffer, mimeType: string): Playback {
     dispose() {
       el.pause();
       el.onended = null;
-      URL.revokeObjectURL(url);
+      if (blobUrl) URL.revokeObjectURL(blobUrl);
     },
   };
 }

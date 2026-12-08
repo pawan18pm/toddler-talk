@@ -7,6 +7,7 @@ import { AppText, Button } from '@/components/ui';
 import { Pal, PALS } from '@/pals/Pal';
 import { QUESTIONS_BY_ID } from '@/questions/bank';
 import { useFamily } from '@/state/FamilyProvider';
+import { answerClip } from '@/storage/types';
 import { colors, onColor } from '@/theme/theme';
 
 /**
@@ -22,6 +23,7 @@ export default function SavedScreen() {
 
   const pal = QUESTIONS_BY_ID[answer.questionId]?.pal ?? child.pal;
   const host = PALS[pal];
+  const clip = answerClip(answer);
 
   return (
     <Screen background={colors.leaf} top={60} style={styles.center}>
@@ -41,7 +43,7 @@ export default function SavedScreen() {
           {answer.questionText}
         </AppText>
         <View style={styles.player}>
-          <PlayButton audio={answer.audio} mimeType={answer.mimeType} durationMs={answer.durationMs} color={host.color} iconColor={onColor[host.colorName]} />
+          {clip && <PlayButton source={clip} durationMs={answer.durationMs} color={host.color} iconColor={onColor[host.colorName]} />}
         </View>
       </View>
 

@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ChildAvatar } from '@/components/ChildAvatar';
@@ -8,16 +8,19 @@ import { QUESTION_CARD_TOP_SPACE, QuestionCard } from '@/components/QuestionCard
 import { AppText, Button, IconButton } from '@/components/ui';
 import { daysBetween, now } from '@/lib/now';
 import { PALS } from '@/pals/Pal';
-import { ageLabel } from '@/questions/pick';
+import { QUESTIONS_BY_ID } from '@/questions/bank';
+import { ageBand, ageLabel } from '@/questions/pick';
 import { speak } from '@/speech/speech';
 import { useFamily } from '@/state/FamilyProvider';
 import { useRecordFlow } from '@/state/useRecordFlow';
+import { answerClip } from '@/storage/types';
 import { colors, fonts, onColor, radius, size, space } from '@/theme/theme';
 
 /**
  * 2.2 Today (prototype F2-02): where the app opens once a child is added.
  * Once today's answer is saved, a "Saved today" card plays it back.
- * Settings and Swap are shown, and arrive on later days.
+ * Swap (2.3, prototype F2-03) shows another question for the same age band,
+ * with Undo. The Settings gear arrives with Slice 6.
  */
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -29,15 +32,21 @@ function splitTip(tip: string): { lead: string; rest: string } {
 
 export default function TodayScreen() {
   const insets = useSafeAreaInsets();
-  const { family, children, todaysQuestion, answerToday } = useFamily();
+  const { family, children, todaysQuestion, answerToday, swap, undoSwap, swapCount } = useFamily();
   const { record, starting } = useRecordFlow();
 
   const child = children[0];
   if (!child) return null;
 
   const today = now();
-  const question = todaysQuestion(child);
   const saved = answerToday(child);
+  const picked = todaysQuestion(child);
+  // Once answered, show the question that was actually asked (it may have been a swap).
+  const answeredQ = saved ? QUESTIONS_BY_ID[saved.questionId] : undefined;
+  const question = answeredQ && saved ? { ...picked, ...answeredQ, askText: saved.questionText } : picked;
+  const swapped = !saved && swapCount(child) > 0;
+  const band = ageBand(question.ageYears).replace('-', '–');
+  const clip = saved ? answerClip(saved) : null;
   const dayNumber = family ? daysBetween(new Date(family.createdAt), today) + 1 : 1;
   const tip = splitTip(question.askTip);
   const host = PALS[question.pal];
@@ -79,12 +88,27 @@ export default function TodayScreen() {
             <AppText variant="label" style={styles.savedText}>
               {child.name}’s answer is kept on this phone.
             </AppText>
-            <View style={styles.player}>
-              <PlayButton audio={saved.audio} mimeType={saved.mimeType} durationMs={saved.durationMs} color={host.color} iconColor={onColor[host.colorName]} />
-            </View>
+            {clip && (
+              <View style={styles.player}>
+                <PlayButton source={clip} durationMs={saved.durationMs} color={host.color} iconColor={onColor[host.colorName]} />
+              </View>
+            )}
           </View>
         ) : (
           <>
+            {swapped && (
+              <View style={styles.swapped} accessibilityRole="alert">
+                <AppText variant="label" color={colors.white} style={styles.swappedText}>
+                  Swapped. Another one for {band}s.
+                </AppText>
+                <Pressable accessibilityRole="button" accessibilityLabel="Undo swap" onPress={() => undoSwap(child)} hitSlop={10}>
+                  <AppText variant="label" color={colors.sunshine} style={styles.undo}>
+                    Undo
+                  </AppText>
+                </Pressable>
+              </View>
+            )}
+
             <View style={styles.tip}>
               <BloopFace />
               <AppText variant="body" style={styles.tipText}>
@@ -101,7 +125,7 @@ export default function TodayScreen() {
                 disabled={starting}
                 onPress={() => record(child, question, 'today')}
               />
-              <IconButton accessibilityLabel="Swap question" diameter={size.button} outlined>
+              <IconButton accessibilityLabel={swapped ? 'Swap again' : 'Swap question'} diameter={size.button} outlined onPress={() => swap(child)}>
                 <SwapIcon />
               </IconButton>
             </View>
@@ -115,7 +139,7 @@ export default function TodayScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.sunshine },
   // Leave room at the bottom for the floating tab bar.
-  content: { paddingHorizontal: space.screenX, paddingBottom: size.tabBar + 40 },
+  content: { paddingHorizontal: space.screenX, paddingBottom: size.tabBar + 90 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerRight: { flexDirection: 'row', gap: space.s },
   dayLine: { marginTop: 16 },
@@ -130,6 +154,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
   },
   tipText: { flex: 1 },
+  swapped: {
+    marginTop: 12,
+    backgroundColor: colors.ink,
+    borderRadius: 18,
+    paddingVertical: 12,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 10,
+  },
+  swappedText: { flex: 1 },
+  undo: { fontFamily: fonts.text800, textDecorationLine: 'underline' },
   actions: { marginTop: 14, flexDirection: 'row', gap: 10 },
   save: { flex: 1 },
   savedCard: { marginTop: 12, backgroundColor: colors.white, borderRadius: 24, padding: 18 },

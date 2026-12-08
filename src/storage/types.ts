@@ -33,7 +33,11 @@ export type Answer = {
   /** "audio/webm", "audio/mp4"… whatever the phone recorded. */
   mimeType: string;
   /** The audio itself, as raw bytes (older iPhone Safari can't store Blobs). */
-  audio: ArrayBuffer;
+  audio?: ArrayBuffer;
+  /** Demo answers only: a clip served from our own site (public/demo). */
+  audioUri?: string;
+  /** What the child said, in words. Real answers get these with transcription (Later). */
+  words?: string;
   favourite: boolean;
 };
 
@@ -48,3 +52,10 @@ export type LocalStore = {
   /** Ask the browser not to clear our data when space runs low. */
   requestPersistence(): Promise<boolean>;
 };
+
+/** The clip to play for an answer, wherever it lives. */
+export function answerClip(a: Answer): { audio: ArrayBuffer; mimeType: string } | { uri: string } | null {
+  if (a.audio) return { audio: a.audio, mimeType: a.mimeType };
+  if (a.audioUri) return { uri: a.audioUri };
+  return null;
+}

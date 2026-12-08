@@ -1,12 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
+import { sampleFamily } from '@/demo/sampleFamily';
 import { dateKey, now } from '@/lib/now';
 import type { PalName } from '@/pals/Pal';
-import { pickTodaysQuestion, type PickedQuestion } from '@/questions/pick';
+import { QUESTIONS_BY_ID } from '@/questions/bank';
+import { fillName, pickTodaysQuestion, swapQuestion, type PickedQuestion, type PickInput } from '@/questions/pick';
 import { recorder } from '@/recording/recorder';
 import type { StartResult, Take } from '@/recording/types';
 import { localStore } from '@/storage/localStore';
-import type { Answer, Child, Family } from '@/storage/types';
+import { createMemoryStore } from '@/storage/memoryStore';
+import type { Answer, Child, Family, LocalStore } from '@/storage/types';
 
 /**
  * The family as this phone knows it: children and saved answers, loaded from
@@ -14,6 +17,12 @@ import type { Answer, Child, Family } from '@/storage/types';
  *
  * It also carries the recording in progress: which child and question, and
  * the take waiting for "Keep it" (held in memory until then).
+ *
+ * 🔒 Two modes. "family" reads and writes the phone's own storage. "demo"
+ * (Try the demo) reads and writes a separate in-memory store holding the
+ * sample family. Every read and write goes through `store`, so in the demo
+ * nothing reaches the phone's storage, and the family's answers are never
+ * loaded into the demo.
  */
 export type RecordingSession = {
   childId: string;
@@ -25,14 +34,28 @@ export type RecordingSession = {
 
 type NewChild = { name: string; birthday: string; pal: PalName };
 
+export type Mode = 'family' | 'demo';
+
 type FamilyState = {
+  mode: Mode;
+  /** Opens the sample family, in memory only. */
+  enterDemo(): Promise<void>;
+  /** Drops the sample family and loads this phone's own family again. */
+  leaveDemo(): Promise<void>;
   loading: boolean;
   family: Family | null;
   children: Child[];
   answers: Answer[];
   addChild(input: NewChild): Promise<Child>;
-  /** Today's question for a child: fixed for the whole day, even after it's answered. */
+  /** Today's question for a child, after any swaps. Fixed for the day once answered. */
   todaysQuestion(child: Child): PickedQuestion;
+  /** Swap today's question (story 2.2 AC3). */
+  swap(child: Child): void;
+  /** Go back to the question before the last swap. */
+  undoSwap(child: Child): void;
+  /** How many swaps are on screen right now (0 = the day's first question). */
+  swapCount(child: Child): number;
+  toggleFavourite(answerId: string): Promise<void>;
   /** The answer this child saved today, if any. */
   answerToday(child: Child): Answer | undefined;
   session: RecordingSession | null;
@@ -52,7 +75,15 @@ function newId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
+/** Today's swaps per child: the questions shown, in order (first is the day's pick). */
+type Swaps = Record<string, { dateKey: string; ids: string[] }>;
+
 export function FamilyProvider({ children: content }: { children: ReactNode }) {
+  // The demo's own store exists only while the demo is open.
+  const [demoStore, setDemoStore] = useState<LocalStore | null>(null);
+  const mode: Mode = demoStore ? 'demo' : 'family';
+  const store: LocalStore = demoStore ?? localStore;
+  const [swaps, setSwaps] = useState<Swaps>({});
   const [loading, setLoading] = useState(true);
   const [family, setFamily] = useState<Family | null>(null);
   const [kids, setKids] = useState<Child[]>([]);
@@ -60,17 +91,22 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
   const [session, setSession] = useState<RecordingSession | null>(null);
   const [pendingTake, setPendingTake] = useState<Take | null>(null);
 
+  // Load whichever family the mode points at. Runs on open, and on entering or leaving the demo.
   useEffect(() => {
     let alive = true;
     (async () => {
       try {
-        const [f, c, a] = await Promise.all([localStore.getFamily(), localStore.listChildren(), localStore.listAnswers()]);
+        const [f, c, a] = await Promise.all([store.getFamily(), store.listChildren(), store.listAnswers()]);
         if (!alive) return;
         setFamily(f);
         setKids(c);
         setAnswers(a);
       } catch {
         // Storage unavailable (e.g. a private window that blocks it): start empty.
+        if (!alive) return;
+        setFamily(null);
+        setKids([]);
+        setAnswers([]);
       } finally {
         if (alive) setLoading(false);
       }
@@ -78,7 +114,26 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
     return () => {
       alive = false;
     };
+  }, [store]);
+
+  /** Clear everything tied to the family on screen before switching to the other one. */
+  const resetForSwitch = useCallback(() => {
+    recorder.cancel();
+    setLoading(true);
+    setSwaps({});
+    setSession(null);
+    setPendingTake(null);
   }, []);
+
+  const enterDemo = useCallback(async () => {
+    resetForSwitch();
+    setDemoStore(createMemoryStore(sampleFamily(now())));
+  }, [resetForSwitch]);
+
+  const leaveDemo = useCallback(async () => {
+    resetForSwitch();
+    setDemoStore(null);
+  }, [resetForSwitch]);
 
   // If the screen locks mid-recording, keep what was recorded and go to "Keep it?".
   useEffect(() => {
@@ -93,16 +148,16 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
       let f = family;
       if (!f) {
         f = { id: 'family', createdAt: now().toISOString() };
-        await localStore.saveFamily(f);
+        await store.saveFamily(f);
         setFamily(f);
-        void localStore.requestPersistence();
+        void store.requestPersistence();
       }
       const child: Child = { id: newId(), name: input.name.trim(), birthday: input.birthday, pal: input.pal, order: kids.length };
-      await localStore.saveChild(child);
+      await store.saveChild(child);
       setKids((prev) => [...prev, child]);
       return child;
     },
-    [family, kids.length],
+    [store, family, kids.length],
   );
 
   const answerToday = useCallback(
@@ -113,10 +168,10 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
     [answers],
   );
 
-  const todaysQuestion = useCallback(
-    (child: Child) => {
+  const pickInput = useCallback(
+    (child: Child): PickInput => {
       const today = dateKey(now());
-      return pickTodaysQuestion({
+      return {
         childId: child.id,
         childName: child.name,
         birthday: child.birthday,
@@ -124,9 +179,62 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
         answeredIds: answers.filter((a) => a.childId === child.id && a.dateKey !== today).map((a) => a.questionId),
         childCount: kids.length,
         on: now(),
-      });
+      };
     },
     [answers, kids.length],
+  );
+
+  /** Question ids shown today for this child, in order. Starts with the day's pick. */
+  const shownToday = useCallback(
+    (child: Child): string[] => {
+      const entry = swaps[child.id];
+      if (entry && entry.dateKey === dateKey(now())) return entry.ids;
+      return [pickTodaysQuestion(pickInput(child)).id];
+    },
+    [swaps, pickInput],
+  );
+
+  const todaysQuestion = useCallback(
+    (child: Child) => {
+      const input = pickInput(child);
+      const first = pickTodaysQuestion(input);
+      const ids = shownToday(child);
+      const current = QUESTIONS_BY_ID[ids[ids.length - 1]];
+      if (!current || current.id === first.id) return first;
+      return { ...current, askText: fillName(current.text, child.name), askTip: fillName(current.tip, child.name), ageYears: first.ageYears };
+    },
+    [pickInput, shownToday],
+  );
+
+  const swap = useCallback(
+    (child: Child) => {
+      const ids = shownToday(child);
+      const next = swapQuestion(pickInput(child), ids);
+      setSwaps((prev) => ({ ...prev, [child.id]: { dateKey: dateKey(now()), ids: [...ids, next.id] } }));
+    },
+    [shownToday, pickInput],
+  );
+
+  const undoSwap = useCallback(
+    (child: Child) => {
+      const ids = shownToday(child);
+      if (ids.length < 2) return;
+      setSwaps((prev) => ({ ...prev, [child.id]: { dateKey: dateKey(now()), ids: ids.slice(0, -1) } }));
+    },
+    [shownToday],
+  );
+
+  const swapCount = useCallback((child: Child) => shownToday(child).length - 1, [shownToday]);
+
+  const toggleFavourite = useCallback(
+    async (answerId: string) => {
+      const found = answers.find((a) => a.id === answerId);
+      if (!found) return;
+      const updated = { ...found, favourite: !found.favourite };
+      await store.saveAnswer(updated);
+      setAnswers((prev) => prev.map((a) => (a.id === answerId ? updated : a)));
+    },
+    [store, answers],
   );
 
   const startRecording = useCallback(async (input: Omit<RecordingSession, 'startedAt'>) => {
@@ -165,20 +273,27 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
       audio: pendingTake.audio,
       favourite: false,
     };
-    await localStore.saveAnswer(answer);
+    await store.saveAnswer(answer);
     setAnswers((prev) => [...prev, answer]);
     setPendingTake(null);
     return answer;
-  }, [session, pendingTake, kids]);
+  }, [store, session, pendingTake, kids]);
 
   const value = useMemo<FamilyState>(
     () => ({
+      mode,
+      enterDemo,
+      leaveDemo,
       loading,
       family,
       children: kids,
       answers,
       addChild,
       todaysQuestion,
+      swap,
+      undoSwap,
+      swapCount,
+      toggleFavourite,
       answerToday,
       session,
       pendingTake,
@@ -187,7 +302,7 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
       cancelRecording,
       keepTake,
     }),
-    [loading, family, kids, answers, addChild, todaysQuestion, answerToday, session, pendingTake, startRecording, stopRecording, cancelRecording, keepTake],
+    [mode, enterDemo, leaveDemo, loading, family, kids, answers, addChild, todaysQuestion, swap, undoSwap, swapCount, toggleFavourite, answerToday, session, pendingTake, startRecording, stopRecording, cancelRecording, keepTake],
   );
 
   return <FamilyContext.Provider value={value}>{content}</FamilyContext.Provider>;

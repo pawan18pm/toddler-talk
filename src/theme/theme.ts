@@ -21,6 +21,7 @@ export const colors = {
   line: '#F1EFE8', // dividers on white
   cream: '#FFF4CF', // rows on white sheets
   scrim: 'rgba(21, 20, 31, 0.5)', // behind sheets and dialogs
+  glass: 'rgba(255, 255, 255, 0.18)', // unselected chips on Ocean (prototype 5.1)
 } as const;
 
 /** Text on Sunshine, Tangerine, Leaf and Bubblegum is Ink. White text only on Ocean and Ink. */
@@ -38,6 +39,7 @@ export const onColor: Record<keyof typeof colors, string> = {
   line: colors.ink,
   cream: colors.ink,
   scrim: colors.white,
+  glass: colors.white,
 };
 
 export const radius = {

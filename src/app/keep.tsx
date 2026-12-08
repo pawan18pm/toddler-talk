@@ -64,7 +64,7 @@ export default function KeepScreen() {
           </View>
         </View>
         <View style={styles.player}>
-          <PlayButton audio={take.audio} mimeType={take.mimeType} durationMs={take.durationMs} color={host.color} iconColor={onColor[host.colorName]} />
+          <PlayButton source={take} durationMs={take.durationMs} color={host.color} iconColor={onColor[host.colorName]} />
         </View>
       </View>
 

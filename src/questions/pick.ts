@@ -81,10 +81,33 @@ export function pickTodaysQuestion(input: PickInput): PickedQuestion {
   )!;
 
   const chosen = pool[hash(`${input.childId}|${dateKey(input.on)}`) % pool.length];
-  return {
-    ...chosen,
-    askText: fillName(chosen.text, input.childName),
-    askTip: fillName(chosen.tip, input.childName),
-    ageYears,
-  };
+  return asked(chosen, input.childName, ageYears);
+}
+
+function asked(q: Question, childName: string, ageYears: number): PickedQuestion {
+  return { ...q, askText: fillName(q.text, childName), askTip: fillName(q.tip, childName), ageYears };
+}
+
+/**
+ * Swap (story 2.2 AC3): another question from the same age band, hosted by
+ * the next pal in the rotation. Never one already shown today, and answered
+ * ones only when nothing else is left.
+ * `shownIds` is every question shown today, in order; the last is on screen.
+ */
+export function swapQuestion(input: PickInput, shownIds: string[]): PickedQuestion {
+  const ageYears = ageInYears(input.birthday, input.on);
+  const band = ageBand(ageYears);
+  const current = QUESTIONS.find((x) => x.id === shownIds[shownIds.length - 1]);
+  const start = current ? PAL_ROTATION.indexOf(current.pal) + 1 : 0;
+  const palOrder = [0, 1, 2, 3].map((i) => PAL_ROTATION[(start + i) % 4]);
+
+  const inBand = QUESTIONS.filter((x) => x.band === band && (!x.siblingsOnly || input.childCount > 1));
+  const fresh = inBand.filter((x) => !shownIds.includes(x.id));
+  const unanswered = fresh.filter((x) => !input.answeredIds.includes(x.id));
+  const byNextPal = (list: Question[]) => palOrder.map((pal) => list.filter((x) => x.pal === pal)).find((l) => l.length > 0);
+  // Everything shown already (a long run of swaps): start over, just not the one on screen.
+  const pool = byNextPal(unanswered) ?? byNextPal(fresh) ?? inBand.filter((x) => x.id !== current?.id);
+
+  const chosen = pool[hash(`${input.childId}|${dateKey(input.on)}|${shownIds.length}`) % pool.length];
+  return asked(chosen, input.childName, ageYears);
 }

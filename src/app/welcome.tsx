@@ -4,14 +4,22 @@ import { StyleSheet, View } from 'react-native';
 import { Screen } from '@/components/Screen';
 import { AppText, Button } from '@/components/ui';
 import { Pal } from '@/pals/Pal';
+import { useFamily } from '@/state/FamilyProvider';
 import { space } from '@/theme/theme';
 
 /**
  * 1.1 Open the app (prototype Main).
- * "I already have an account" arrives with sign-in (Day 3) and "Try the demo"
- * on Day 2: hidden until they work, so no one taps a dead button.
+ * "I already have an account" arrives with sign-in (Day 3): hidden until it
+ * works, so no one taps a dead button.
+ * 🔒 "Try the demo" opens a built-in sample family held only in memory: no
+ * sign-in, nothing saved on the phone, nothing sent anywhere.
  */
 export default function WelcomeScreen() {
+  const { enterDemo } = useFamily();
+  const tryDemo = async () => {
+    await enterDemo();
+    router.replace('/');
+  };
   return (
     <Screen sides={space.xxl}>
       <AppText variant="wordmark">toddler talk</AppText>
@@ -40,6 +48,7 @@ export default function WelcomeScreen() {
 
       <View style={styles.actions}>
         <Button label="Get started" onPress={() => router.push('/pals')} />
+        <Button label="Try the demo" variant="secondary" accessibilityLabel="Try the demo with a sample family" onPress={tryDemo} />
       </View>
     </Screen>
   );

@@ -21,6 +21,9 @@ export type Recorder = {
   onInterrupted(cb: ((take: Take | null) => void) | null): void;
 };
 
+/** Where a clip's sound comes from: bytes saved on the phone, or a file on our own site (demo clips). */
+export type ClipSource = { audio: ArrayBuffer; mimeType: string } | { uri: string };
+
 /** Plays one clip. */
 export type Playback = {
   play(): Promise<void>;

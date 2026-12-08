@@ -125,3 +125,12 @@ export function MicOffIcon({ size = 40, color = colors.ink }: IconProps) {
     </Svg>
   );
 }
+
+/** Favourite heart (prototype 5.2): filled Bubblegum when on, outline when off. */
+export function HeartIcon({ size = 22, on = false }: { size?: number; on?: boolean }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill={on ? colors.bubblegum : 'none'} stroke={colors.ink} strokeWidth={2}>
+      <Path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+    </Svg>
+  );
+}
