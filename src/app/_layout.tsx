@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { PhoneFrame } from '@/components/PhoneFrame';
+import { AccountProvider } from '@/state/AccountProvider';
 import { FamilyProvider } from '@/state/FamilyProvider';
 
 // Keep the splash screen up until the fonts are ready, so no screen ever shows in the wrong font.
@@ -33,11 +34,13 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <StatusBar style="dark" />
-      <FamilyProvider>
-        <PhoneFrame>
-          <Slot />
-        </PhoneFrame>
-      </FamilyProvider>
+      <AccountProvider>
+        <FamilyProvider>
+          <PhoneFrame>
+            <Slot />
+          </PhoneFrame>
+        </FamilyProvider>
+      </AccountProvider>
     </SafeAreaProvider>
   );
 }

@@ -166,3 +166,38 @@ Append at the end of every session: what was **built**, **decided** and **assume
 - Switching children on the Book waits for Slice 4; the avatar does nothing yet.
 - Demo clips are from Windows Sound Recorder (fragmented MP4). The user reported everything works on their phone; a separate Android Chrome pass wasn't reported.
 - Native (APK) playback is still a stub; demo clips and saved answers play on the website only until the bonus APK slice.
+
+## 10 Dec 2026: Session B access rules approved (Y3)
+
+**Built**
+- Nothing new. Review only of `supabase/migrations/20261206000002_rls.sql`, `20261206000003_storage.sql` and the "Who can see what" table in `data-model.md`.
+
+**Decided**
+- 🔒 User approved the access rules as written, 10 Dec: parents control their own family only; family members see child names and pals (not birthdays) and only answers shared with the circle; Grandma's link is server-only and one answer; anyone else sees nothing; a shared answer stays shared until a parent switches it off; one family per account; account deletion has a 30-day grace period, then rows and audio are removed.
+
+**Checked**
+- Approval is of the rules as written. The 143 database checks have run only on a stand-in database; they have not yet run on real Supabase (needs Docker, Y4, and the Mumbai project, Y6).
+
+**Assumed (to confirm)**
+- 🔒 Parent consent and privacy note at account creation (Slice 1 build list) was not decided or built at the time of this approval (see the Day 3 entry below). It is not covered by this approval. Needed before Day 3 sends children's answers to the server.
+- 10 Dec: user asked for the consent note to be added to Day 3. It is now a Day 3 item in `progress.md` §0, to be planned and approved before it is built (security-checklist §6 applies).
+
+## 10 Dec 2026: Day 3 build (accounts, back-up, portfolio story), in progress
+
+**Built**
+- Database pushed to the Mumbai project (`iuymjtgmhigtsbhdlotd`): schema, access rules, private `audio` bucket, 60 questions. Signed-out check: every table refuses, the audio bucket has no public files.
+- Google sign-in (PKCE, return to `/auth-callback`), Back it up with the consent box, Welcome back, offline screen, Today's back-up reminder, `/privacy`, `/case-study` linked from Welcome.
+- Back-up sync (`src/backup/sync.ts`): same IDs on phone and server so a retry never duplicates; an answer is marked backed up only after every step succeeds; the phone copy is never deleted; a new phone downloads answers and audio once.
+- A back-up test against real local Supabase in Docker (`sync.local.test.ts`, run with `jest.local-supabase.config.js`): phone A uploads, phone B on the same account gets it, a stranger sees nothing.
+
+**Decided**
+- 🔒 Privacy note wording approved by the user (10 Dec), with the no-selling/no-ads line and the Groq "later" section. Contact: a new project Gmail (placeholder until it exists).
+- New dependency `@supabase/supabase-js` ^2.120.0: the official Supabase client for sign-in, database and storage. Already planned in `architecture.md`; not on the avoid-list. Its 25 moderate audit warnings all come from other packages (jest, expo tools, react-native-svg), none from Supabase.
+- If a phone's family and the account's family differ, nothing is merged; a calm screen says so.
+- Welcome now has three buttons, so its pals shrink below 820 points tall (was 720) to fit without scrolling.
+
+**Assumed (to confirm at GATE 3)**
+- A "Not now" button on Back it up, not in the prototype, so the screen is never a dead end.
+- The case-study page has no screenshots yet; it shows live pals and colour swatches instead.
+- The parent's Google name is saved as their display name in the family; Google's profile stays in Supabase's sign-in records; the session is kept in the browser's storage.
+

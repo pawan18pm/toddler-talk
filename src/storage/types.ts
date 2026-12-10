@@ -5,6 +5,10 @@ export type Family = {
   id: 'family';
   /** ISO date the family was set up. "Day 12" on Today counts from here. */
   createdAt: string;
+  /** 🔒 The family's id on the server, once it's backed up (Day 3). */
+  serverFamilyId?: string;
+  /** 🔒 When the parent ticked "I'm the parent or guardian" and agreed to this version of the privacy note. */
+  consent?: { version: string; at: string; loggedAt?: string };
 };
 
 export type Child = {
@@ -39,6 +43,10 @@ export type Answer = {
   /** What the child said, in words. Real answers get these with transcription (Later). */
   words?: string;
   favourite: boolean;
+  /** ISO time the server confirmed it has every part of this answer. Missing = only on this phone. */
+  backedUpAt?: string;
+  /** The favourite heart as last sent to the server, so a change is sent again. */
+  backedUpFavourite?: boolean;
 };
 
 /** One interface; localStore.web.ts and localStore.native.ts implement it. */

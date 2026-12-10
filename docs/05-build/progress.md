@@ -32,6 +32,14 @@ Day 2 progress:
 - [x] GATE 3 🔒: you approved how the demo is kept apart, 8 Dec
 - [x] Committed and live
 
+Day 3 progress (10 Dec):
+- [x] GATE 3 🔒: access rules approved, 10 Dec (Y3)
+- [x] 🔒 Parent consent and privacy note at account creation: wording approved 10 Dec; built on Back it up (unticked box, Continue stays grey until ticked) and at `/privacy`. Final sign-off is part of GATE 3 below. Contact email still a placeholder (fill before testers).
+- [x] Database online in Mumbai (3 migrations + 60 questions pushed, 10 Dec); signed-out visitors can't read any table or audio
+- [x] Google sign-in, cloud back-up, case-study page: built and checked locally (typecheck, lint, 33 tests, back-up test on local Supabase, rules-checker), not yet live
+- [ ] GATE 2: you sign in with Google on two phones and hear the same answer
+- [ ] GATE 3 🔒: you approve sign-in, consent, back-up and what's on the server
+
 Next after Day 3 (decided 8 Dec):
 - [ ] Questions tab only, from Slice 6: browse by pal, star, "Ask today" (about one session, saved on the phone). The rest of Slice 6 (settings) waits.
 
@@ -86,11 +94,11 @@ Next after Day 3 (decided 8 Dec):
 |---|---|---|---|
 | Y1 | Set your git identity (`git config --global user.name` / `user.email`) | Any commit | [x] |
 | Y2 | Install **Expo Go** on your Android phone, run `npx expo start`, check Today against prototype 2.2 | Closing Session A | [x] (checked on the live site in Android Chrome instead, 7 Dec) |
-| Y3 | 🔒 Read the plain-English access rules from Session B, and approve or ask questions | Closing Session B | [ ] |
-| Y4 | Install **Docker Desktop** (free), so the database can be tested for real | Closing Session B | [ ] |
+| Y3 | 🔒 Read the plain-English access rules from Session B, and approve or ask questions | Closing Session B | [x] (approved 10 Dec; parent consent note added to Day 3) |
+| Y4 | Install **Docker Desktop** (free), so the database can be tested for real | Closing Session B | [x] (engine 29.10.1 running, 10 Dec) |
 | Y5 | Create free **GitHub** and **Vercel** accounts (sign in to Vercel with GitHub) | Session C | [x] |
-| Y6 | Create a free **Supabase** account and a project in **Mumbai** | Session D | [ ] |
-| Y7 | Create a free **Google Cloud** OAuth client (Claude guides you) | Session D | [ ] |
+| Y6 | Create a free **Supabase** account and a project in **Mumbai** | Session D | [x] (project `toddler-talk`, ap-south-1, 10 Dec) |
+| Y7 | Create a free **Google Cloud** OAuth client (Claude guides you) | Session D | [x] (Google enabled in Supabase; sign-in hands off to Google correctly, 10 Dec) |
 | — | ~~Brevo, Expo account, Android app ID, signing key~~ → moved to the bonus APK slice | Bonus | — |
 
 ---
@@ -107,7 +115,7 @@ Next after Day 3 (decided 8 Dec):
 - [x] Built (in a separate session): 16 tables, access rules on all 16, private audio storage, 60 questions, 143 automated checks
 - [x] Checks passed on a stand-in database (143 of 143)
 - [ ] Run for real with Docker: `npx supabase start`, `db reset`, `test db` (Y4)
-- [ ] GATE 3: you approved the access rules (Y3)
+- [x] GATE 3: you approved the access rules (Y3), 10 Dec
 - [ ] Committed
 
 ### Session C · Put it online (GitHub + Vercel) 🔒 · Sonnet

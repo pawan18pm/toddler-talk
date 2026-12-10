@@ -12,7 +12,7 @@ import { colors, onColor } from '@/theme/theme';
 
 /**
  * 1.10 First answer saved (prototype F1-10): the magic moment.
- * "Keep it safe" leads to sign-in on Day 3; until then it goes to Today.
+ * "Keep it safe" leads to 1.11 Back it up (Google sign-in, Day 3).
  */
 export default function SavedScreen() {
   const { loading, children, answers } = useFamily();
@@ -47,7 +47,7 @@ export default function SavedScreen() {
         </View>
       </View>
 
-      <Button label="Keep it safe" onPress={() => router.replace('/')} style={styles.button} />
+      <Button label="Keep it safe" onPress={() => router.replace('/back-it-up')} style={styles.button} />
     </Screen>
   );
 }

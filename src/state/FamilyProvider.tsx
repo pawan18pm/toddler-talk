@@ -1,4 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+
+import { supabase } from '@/backend/supabase';
+import { supabaseBackend } from '@/backup/supabaseBackend';
+import { connectFamily, isOffline, notBackedUp, syncFamily } from '@/backup/sync';
+import { PRIVACY_NOTE_VERSION } from '@/legal/privacyNote';
 
 import { sampleFamily } from '@/demo/sampleFamily';
 import { dateKey, now } from '@/lib/now';
@@ -10,6 +15,8 @@ import type { StartResult, Take } from '@/recording/types';
 import { localStore } from '@/storage/localStore';
 import { createMemoryStore } from '@/storage/memoryStore';
 import type { Answer, Child, Family, LocalStore } from '@/storage/types';
+
+import { useAccount } from './AccountProvider';
 
 /**
  * The family as this phone knows it: children and saved answers, loaded from
@@ -35,6 +42,20 @@ export type RecordingSession = {
 type NewChild = { name: string; birthday: string; pal: PalName };
 
 export type Mode = 'family' | 'demo';
+
+/** How a back-up attempt ended, for the screens to show. */
+export type BackupOutcome =
+  | 'done'
+  /** No internet: the answer is safe on the phone (1.17). */
+  | 'offline'
+  /** Something else went wrong; nothing is lost. */
+  | 'error'
+  | 'signed-out'
+  /** Signed in, but there's no family here or on the account. */
+  | 'no-family'
+  /** This phone has its own family and the account has a different one. Nothing merged. */
+  | 'other-family'
+  | 'no-consent';
 
 type FamilyState = {
   mode: Mode;
@@ -66,6 +87,12 @@ type FamilyState = {
   cancelRecording(): void;
   /** Saves the take on the phone. Resolves once the browser confirms it's written. */
   keepTake(): Promise<Answer>;
+  /** 🔒 Records on this phone that the parent ticked the consent box (before sign-in). */
+  recordConsent(): Promise<void>;
+  /** 🔒 After sign-in: links this phone to the account's family, then backs up and brings down answers. */
+  backUp(): Promise<BackupOutcome>;
+  /** Answers that are only on this phone (always 0 in the demo). */
+  waitingCount: number;
 };
 
 const FamilyContext = createContext<FamilyState | null>(null);
@@ -90,6 +117,16 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
   const [answers, setAnswers] = useState<Answer[]>([]);
   const [session, setSession] = useState<RecordingSession | null>(null);
   const [pendingTake, setPendingTake] = useState<Take | null>(null);
+  const { user, displayName } = useAccount();
+  const syncing = useRef<Promise<BackupOutcome> | null>(null);
+
+  /** Re-reads the phone's family (after a back-up brings answers down). */
+  const reload = useCallback(async () => {
+    const [f, c, a] = await Promise.all([store.getFamily(), store.listChildren(), store.listAnswers()]);
+    setFamily(f);
+    setKids(c);
+    setAnswers(a);
+  }, [store]);
 
   // Load whichever family the mode points at. Runs on open, and on entering or leaving the demo.
   useEffect(() => {
@@ -279,6 +316,55 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
     return answer;
   }, [store, session, pendingTake, kids]);
 
+  const recordConsent = useCallback(async () => {
+    if (mode !== 'family') return;
+    const f = (await store.getFamily()) ?? { id: 'family' as const, createdAt: now().toISOString() };
+    const updated: Family = { ...f, consent: { version: PRIVACY_NOTE_VERSION, at: now().toISOString() } };
+    await store.saveFamily(updated);
+    setFamily(updated);
+  }, [mode, store]);
+
+  const backUp = useCallback(async (): Promise<BackupOutcome> => {
+    // The demo never touches the server.
+    if (mode !== 'family' || !supabase) return 'error';
+    if (!user) return 'signed-out';
+    // One back-up at a time: a second call waits for the first.
+    if (syncing.current) return syncing.current;
+    const db = supabase;
+    const run = (async (): Promise<BackupOutcome> => {
+      try {
+        const backend = supabaseBackend(db);
+        const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata';
+        const linked = await connectFamily(localStore, backend, { displayName, timeZone });
+        if (linked.kind !== 'connected') return linked.kind;
+        await syncFamily(localStore, backend, linked, () => now().toISOString());
+        return 'done';
+      } catch (err) {
+        return isOffline(err) ? 'offline' : 'error';
+      } finally {
+        await reload().catch(() => undefined);
+      }
+    })();
+    syncing.current = run;
+    try {
+      return await run;
+    } finally {
+      syncing.current = null;
+    }
+  }, [mode, user, displayName, reload]);
+
+  // Quietly keep the back-up current: when the app opens signed in, and after each change.
+  // Failures are fine here: the answer is on the phone, and Today shows a gentle reminder.
+  const answersKey = answers.map((a) => `${a.id}:${a.favourite ? 1 : 0}:${a.backedUpAt ? 1 : 0}`).join(',');
+  useEffect(() => {
+    if (loading || mode !== 'family' || !user || !family?.serverFamilyId) return;
+    if (!answers.some((a) => !a.backedUpAt || a.backedUpFavourite !== a.favourite)) return;
+    void backUp();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loading, mode, user, family?.serverFamilyId, answersKey]);
+
+  const waitingCount = mode === 'family' ? notBackedUp(answers).length : 0;
+
   const value = useMemo<FamilyState>(
     () => ({
       mode,
@@ -301,8 +387,11 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
       stopRecording,
       cancelRecording,
       keepTake,
+      recordConsent,
+      backUp,
+      waitingCount,
     }),
-    [mode, enterDemo, leaveDemo, loading, family, kids, answers, addChild, todaysQuestion, swap, undoSwap, swapCount, toggleFavourite, answerToday, session, pendingTake, startRecording, stopRecording, cancelRecording, keepTake],
+    [mode, enterDemo, leaveDemo, loading, family, kids, answers, addChild, todaysQuestion, swap, undoSwap, swapCount, toggleFavourite, answerToday, session, pendingTake, startRecording, stopRecording, cancelRecording, keepTake, recordConsent, backUp, waitingCount],
   );
 
   return <FamilyContext.Provider value={value}>{content}</FamilyContext.Provider>;

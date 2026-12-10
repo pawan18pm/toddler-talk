@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -6,7 +7,7 @@ import { BloopFace, GearIcon, MicIcon, SwapIcon } from '@/components/icons';
 import { PlayButton } from '@/components/PlayButton';
 import { QUESTION_CARD_TOP_SPACE, QuestionCard } from '@/components/QuestionCard';
 import { AppText, Button, IconButton } from '@/components/ui';
-import { daysBetween, now } from '@/lib/now';
+import { dateKey, daysBetween, now } from '@/lib/now';
 import { PALS } from '@/pals/Pal';
 import { QUESTIONS_BY_ID } from '@/questions/bank';
 import { ageBand, ageLabel } from '@/questions/pick';
@@ -21,6 +22,8 @@ import { colors, fonts, onColor, radius, size, space } from '@/theme/theme';
  * Once today's answer is saved, a "Saved today" card plays it back.
  * Swap (2.3, prototype F2-03) shows another question for the same age band,
  * with Undo. The Settings gear arrives with Slice 6.
+ * 2.2b (prototype N-16): from the day after an answer is saved, a gentle card
+ * says it's only on this phone, until it's backed up. No red badges.
  */
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
@@ -32,7 +35,7 @@ function splitTip(tip: string): { lead: string; rest: string } {
 
 export default function TodayScreen() {
   const insets = useSafeAreaInsets();
-  const { family, children, todaysQuestion, answerToday, swap, undoSwap, swapCount } = useFamily();
+  const { mode, family, children, answers, todaysQuestion, answerToday, swap, undoSwap, swapCount } = useFamily();
   const { record, starting } = useRecordFlow();
 
   const child = children[0];
@@ -50,6 +53,9 @@ export default function TodayScreen() {
   const dayNumber = family ? daysBetween(new Date(family.createdAt), today) + 1 : 1;
   const tip = splitTip(question.askTip);
   const host = PALS[question.pal];
+  // Only answers from before today count, so the card waits until the next day.
+  const onlyHere = mode === 'family' ? answers.filter((a) => !a.backedUpAt && !!a.audio && a.dateKey < dateKey(today)) : [];
+  const firstOnly = onlyHere.length === answers.filter((a) => !!a.audio).length && onlyHere.length === 1;
 
   return (
     <View style={[styles.screen, { paddingTop: insets.top + 18 }]}>
@@ -63,6 +69,24 @@ export default function TodayScreen() {
             <ChildAvatar child={child} label={`Asking ${child.name}`} />
           </View>
         </View>
+
+        {onlyHere.length > 0 && (
+          <View style={styles.backup}>
+            <View style={styles.backupText}>
+              <AppText variant="bodyStrong" color={colors.white}>
+                {firstOnly ? `${child.name}’s first answer is only on this phone.` : `${onlyHere.length} answers are only on this phone.`}
+              </AppText>
+              <AppText variant="label" color={colors.white} style={styles.backupSub}>
+                Back it up so it’s never lost.
+              </AppText>
+            </View>
+            <Pressable accessibilityRole="button" onPress={() => router.push('/back-it-up')} style={styles.backupButton}>
+              <AppText variant="label" style={styles.backupButtonText}>
+                Back it up
+              </AppText>
+            </Pressable>
+          </View>
+        )}
 
         <AppText variant="label" style={styles.dayLine}>
           {WEEKDAYS[today.getDay()]} · day {dayNumber}
@@ -143,6 +167,28 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerRight: { flexDirection: 'row', gap: space.s },
   dayLine: { marginTop: 16 },
+  backup: {
+    marginTop: 14,
+    backgroundColor: colors.ink,
+    borderRadius: radius.row,
+    paddingVertical: 14,
+    paddingLeft: 16,
+    paddingRight: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  backupText: { flex: 1 },
+  backupSub: { marginTop: 2, fontFamily: fonts.text600 },
+  backupButton: {
+    height: size.iconButton,
+    paddingHorizontal: 16,
+    borderRadius: radius.pill,
+    backgroundColor: colors.sunshine,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  backupButtonText: { fontFamily: fonts.text800 },
   tip: {
     marginTop: 12,
     flexDirection: 'row',

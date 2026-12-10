@@ -134,3 +134,32 @@ export function HeartIcon({ size = 22, on = false }: { size?: number; on?: boole
     </Svg>
   );
 }
+
+/** Padlock on 1.11 Back it up (prototype F1-11). */
+export function LockIcon({ size = 36, color = colors.white }: IconProps) {
+  return (
+    <Svg {...base(size, color)}>
+      <Rect x={5} y={11} width={14} height={10} rx={2} />
+      <Path d="M8 11V8a4 4 0 0 1 8 0v3" />
+    </Svg>
+  );
+}
+
+/** Tick in a list or a checkbox (prototype F1-11). */
+export function CheckIcon({ size = 14, color = colors.ink }: IconProps) {
+  return (
+    <Svg {...base(size, color)} strokeWidth={3}>
+      <Path d="M5 12l5 5 9-10" />
+    </Svg>
+  );
+}
+
+/** No connection (prototype F1-17). */
+export function OfflineIcon({ size = 40, color = colors.ink }: IconProps) {
+  return (
+    <Svg {...base(size, color)}>
+      <Path d="M5 12.5a10 10 0 0 1 4-2.3M19 12.5a10 10 0 0 0-3.5-2.1M2 9a15 15 0 0 1 5-3M22 9a15 15 0 0 0-11-3.9M8.5 16a5 5 0 0 1 7 0M3 3l18 18" />
+      <Circle cx={12} cy={19.5} r={1} fill={color} />
+    </Svg>
+  );
+}

@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
 import { Screen } from '@/components/Screen';
@@ -6,19 +6,19 @@ import { useShortScreen } from '@/components/useShortScreen';
 import { AppText, Button } from '@/components/ui';
 import { Pal } from '@/pals/Pal';
 import { useFamily } from '@/state/FamilyProvider';
-import { space } from '@/theme/theme';
+import { colors, fonts, space } from '@/theme/theme';
 
 /**
  * 1.1 Open the app (prototype Main).
- * "I already have an account" arrives with sign-in (Day 3): hidden until it
- * works, so no one taps a dead button.
+ * "I already have an account" opens A.1 Welcome back (Google sign-in, Day 3).
  * 🔒 "Try the demo" opens a built-in sample family held only in memory: no
  * sign-in, nothing saved on the phone, nothing sent anywhere.
  */
 export default function WelcomeScreen() {
   const { enterDemo } = useFamily();
   // On short phones the pals shrink so the whole screen fits without scrolling.
-  const short = useShortScreen();
+  // Three buttons here, so "short" starts a little taller than on other screens.
+  const short = useShortScreen(820);
   const k = short ? 0.62 : 1;
   const tryDemo = async () => {
     await enterDemo();
@@ -31,9 +31,15 @@ export default function WelcomeScreen() {
         <>
           <Button label="Get started" onPress={() => router.push('/pals')} />
           <Button label="Try the demo" variant="secondary" accessibilityLabel="Try the demo with a sample family" onPress={tryDemo} />
+          <Button label="I already have an account" variant="ghost" onPress={() => router.push('/sign-in')} />
         </>
       }>
-      <AppText variant="wordmark">toddler talk</AppText>
+      <View style={styles.header}>
+        <AppText variant="wordmark">toddler talk</AppText>
+        <Link href="/case-study" accessibilityRole="link" style={styles.caseStudy}>
+          Case study
+        </Link>
+      </View>
 
       <View style={[styles.pals, { height: 330 * k, width: short ? 342 * k : undefined, alignSelf: short ? 'center' : 'stretch', marginTop: short ? 16 : 40 }]} aria-hidden>
         <View style={[styles.pal, { left: 4 * k, top: 30 * k }]}>
@@ -61,6 +67,8 @@ export default function WelcomeScreen() {
 }
 
 const styles = StyleSheet.create({
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  caseStudy: { fontFamily: fonts.text800, fontSize: 14, color: colors.ink, textDecorationLine: 'underline' },
   pals: { position: 'relative' },
   pal: { position: 'absolute' },
   headline: { marginTop: 34, fontSize: 32, lineHeight: 35 },
