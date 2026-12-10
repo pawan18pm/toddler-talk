@@ -201,3 +201,17 @@ Append at the end of every session: what was **built**, **decided** and **assume
 - The case-study page has no screenshots yet; it shows live pals and colour swatches instead.
 - The parent's Google name is saved as their display name in the family; Google's profile stays in Supabase's sign-in records; the session is kept in the browser's storage.
 
+## 10 Dec 2026: Live back-up fix, table permissions 🔒
+
+**Found**
+- First iPhone test: Google sign-in worked (session created), but back-up showed "That didn't work". The live Mumbai project does not grant tables to signed-in users by default; the local Docker stack does, so all local tests had passed. A signed-in parent could not read or write any table, and nothing reached the server.
+
+**Built**
+- Migration `20261210000001_table_grants.sql`: writes the table permissions out explicitly, exactly matching the local stack (read/write family tables; read-only families, family_members, questions; add-only events and feedback; nothing on notifications_sent; nothing for signed-out visitors). RLS still limits rows.
+- Test `04_table_grants.test.sql` fails if these permissions are missing or wider.
+
+**Checked**
+- Locally: removed all table permissions to reproduce the live failure (back-up test failed), applied only this file, then 145/145 database checks and the real back-up test passed.
+- Live: user approved (10 Dec); applied with `db push`. Permissions read back table by table and match the plan; signed-out visitors can read nothing.
+- The pgTAP checks could not run against live: pgTAP is not installed there. Not installed without asking.
+
