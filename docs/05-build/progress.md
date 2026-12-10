@@ -36,9 +36,10 @@ Day 3 progress (10 Dec):
 - [x] GATE 3 🔒: access rules approved, 10 Dec (Y3)
 - [x] 🔒 Parent consent and privacy note at account creation: wording approved 10 Dec; built on Back it up (unticked box, Continue stays grey until ticked) and at `/privacy`. Final sign-off is part of GATE 3 below. Contact email still a placeholder (fill before testers).
 - [x] Database online in Mumbai (3 migrations + 60 questions pushed, 10 Dec); signed-out visitors can't read any table or audio
-- [x] Google sign-in, cloud back-up, case-study page: built and checked locally (typecheck, lint, 33 tests, back-up test on local Supabase, rules-checker), not yet live
-- [ ] GATE 2: you sign in with Google on two phones and hear the same answer
-- [ ] GATE 3 🔒: you approve sign-in, consent, back-up and what's on the server
+- [x] Google sign-in, cloud back-up, case-study page: built and checked (typecheck, lint, 33 tests, back-up test on local Supabase, rules-checker) and live 10 Dec; live table permissions fixed the same day
+- [x] GATE 2: signed in with Google on iPhone and a laptop; the same answers play on both (10 Dec)
+- [x] GATE 3 🔒: you approved sign-in, consent, back-up and what's on the server, 10 Dec
+- [x] Committed and live. Open: privacy contact email (fill before testers); pgTAP checks not run on live (not installed there)
 
 Next after Day 3 (decided 8 Dec):
 - [ ] Questions tab only, from Slice 6: browse by pal, star, "Ask today" (about one session, saved on the phone). The rest of Slice 6 (settings) waits.

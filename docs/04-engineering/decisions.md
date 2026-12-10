@@ -215,3 +215,17 @@ Append at the end of every session: what was **built**, **decided** and **assume
 - Live: user approved (10 Dec); applied with `db push`. Permissions read back table by table and match the plan; signed-out visitors can read nothing.
 - The pgTAP checks could not run against live: pgTAP is not installed there. Not installed without asking.
 
+## 10 Dec 2026: Day 3 closed
+
+**Checked**
+- GATE 2: the user signed in with Google on an iPhone and a laptop; the same answers played on both. Live server held one family, Arjun, 2 answers with audio, and one `consent_given` record.
+- GATE 3 🔒: the user approved sign-in, consent, back-up and what's on the server, including the wording changes to the privacy note, the "Not now" button, the case-study page without screenshots, and the reused no-wifi icon on "This account has another family".
+
+**Decided**
+- A laptop that made its own family before signing in keeps its answers on the device ("This account has another family"); nothing merged. Working as planned.
+
+**Still open**
+- Privacy contact email is a placeholder; fill before real testers.
+- pgTAP checks can't run on the live project (pgTAP not installed there); they run locally.
+- "This account has another family" could get its own icon later.
+

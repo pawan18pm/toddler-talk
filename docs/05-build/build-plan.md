@@ -27,8 +27,8 @@ This is now a **portfolio project, live on Vercel**. These override anything bel
 
 | Slice | Journey | Status |
 |---|---|---|
-| 0 | Foundation | In progress: A done, B built (needs 🔒 review), C live at toddler-talk-blush.vercel.app (phone check left). Now following the 3-day plan in `progress.md` §0; D (Google sign-in) is Day 3. |
-| 1 | Flow 1 · First run (core: proves the idea) | Day 1 done on the phone (8 Dec): first-run screens, record and save on the phone. Checked in Android Chrome and iPhone Safari. Cloud back-up waits for Day 3. |
+| 0 | Foundation | A done, B approved (Y3) and live in Mumbai, C live at toddler-talk-blush.vercel.app, D Google sign-in done on Day 3 (10 Dec). E (helpers + tester menu) is Later. |
+| 1 | Flow 1 · First run (core: proves the idea) | Day 1 done on the phone (8 Dec): first-run screens, record and save on the phone. Checked in Android Chrome and iPhone Safari. Day 3 (10 Dec): Back it up with consent, Google sign-in, offline state, back-up reminder; checked on iPhone and a laptop. Pick your nudge and Allow alerts are Later. |
 | 2 | Flow 2 · The daily loop | Swap with Undo done on Day 2 (8 Dec). The rest (nudges, Listen back, transcription) is Later. |
 | 3 | Flow 5 · Relive and share | Day 2 done (8 Dec): Little Book, Play a memory, favourites, Empty Book, and "Try the demo". Sharing, Edit words, Then & now and the offline cache are Later. |
 | 4 | Flow 3 · Several children | Not started |
@@ -36,7 +36,7 @@ This is now a **portfolio project, live on Vercel**. These override anything bel
 | 6 | Flow 7 · Questions and settings | Not started |
 | 7 | Flow 4 · Anniversary re-ask | Not started |
 | 8 | Flow 6 · Subscription (simulated) | Not started |
-| 9 | Test release + case study | Not started |
+| 9 | Test release + case study | Case-study page and privacy note live (Day 3, 10 Dec); screenshots and tester results to add. Test release not started. |
 | Bonus | Android APK, email code | Not started (only if time allows) |
 
 ## Roadmap
