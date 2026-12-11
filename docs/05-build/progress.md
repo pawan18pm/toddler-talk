@@ -42,14 +42,14 @@ Day 3 progress (10 Dec):
 - [x] Committed and live. Open: privacy contact email (fill before testers); pgTAP checks not run on live (not installed there)
 
 Next after Day 3 (decided 11 Dec; replaces the 8 Dec Questions-tab choice):
-- [ ] 1. Transcription (AI): Groq speech-to-text, English only, consent-covered 🔒
+- [x] 1. Transcription (AI): Groq speech-to-text, English only, consent-covered 🔒 (done 11 Dec)
   - [x] GATE 1: plan approved, with Edit words, and consent wording updated without a re-ask (11 Dec)
   - [x] Built: `transcribe` server function, words in back-up, Play a memory states, Edit words, privacy note v2026-12-11
   - [x] Claude's checks: typecheck, lint, 45 tests (12 new), web build, screens checked in the browser pane
   - [x] Y8 (you): Groq key with Zero Data Retention on, set in Supabase secrets (11 Dec). Function deployed (`--use-api`); it refuses calls without a real sign-in. App code pushed for the phone test.
-  - [ ] GATE 2: on the live site (Android Chrome and iPhone Safari), words appear within about a minute; an edit shows on the other phone; a silent clip says "No words caught"
-  - [ ] GATE 3 🔒: you approve the server function, audio going to Groq, and the privacy wording
-  - [ ] Committed and live
+  - [x] GATE 2 (11 Dec, iPhone Safari, live site): words appeared for every backed-up answer and matched what Arjun said; Edit words saved. Skipped by choice: the silent-clip check on a phone (one question a day; covered by tests and the browser preview, try it on a later day) and the edit-on-a-second-device check (the laptop holds its own separate family). Android Chrome not tried this session.
+  - [x] GATE 3 🔒: you approved audio to Groq (ZDR on), the secret key, the function acting as the parent, its own sign-in check, and privacy note v2026-12-11 (11 Dec)
+  - [x] Committed and live. Open: try a silent clip and Android Chrome on a later day
 - [ ] 2. Daily reminder: Pick your nudge, Allow alerts, one nudge a day 🔒
 - [ ] 3. Friend-family test (5–10 families, 1–2 weeks), measured with `metrics.md`. Before it: privacy contact email and a simple delete-account option 🔒
 - [ ] 4. Finish the case study: screenshots, tester results, what was cut and why

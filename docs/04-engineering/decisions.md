@@ -259,3 +259,9 @@ Append at the end of every session: what was **built**, **decided** and **assume
 - Groq lists 20 requests a minute and 2,000 a day for whisper-large-v3; it may be lower on the free plan. Either way it's plenty for 5–10 families.
 - The server function hasn't run yet (no Deno here, no Groq key yet). It is tested on the live project after Y8.
 
+**Gates (11 Dec)**
+- Y8: Groq key set in Supabase secrets, Zero Data Retention on. Function deployed with `--use-api` (the Docker route hung). Live checks: calls with no sign-in or a fake one get 401.
+- GATE 2 on iPhone Safari: words for every backed-up answer, accurate for Arjun's speech; Edit words saved. Skipped by choice: a silent clip on a phone (one question a day) and an edit seen on a second device. Android Chrome not tried yet.
+- While testing: the laptop holds its own separate family that was never backed up (the 10 Dec "other family" case), so it rightly got no words.
+- GATE 3 approved by the user.
+
