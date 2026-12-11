@@ -229,3 +229,11 @@ Append at the end of every session: what was **built**, **decided** and **assume
 - pgTAP checks can't run on the live project (pgTAP not installed there); they run locally.
 - "This account has another family" could get its own icon later.
 
+## 11 Dec 2026: Priorities after Day 3
+
+**Decided**
+- The project's goal is a resume and portfolio piece for an AI PM or FDE role: idea → research → flows and prototypes → built and live, with an AI feature and real user numbers.
+- New order: 1. Transcription (AI), 2. Daily reminder, 3. friend-family test (privacy contact email and a simple delete-account option first), 4. finish the case study. Replaces the 8 Dec choice of the Questions tab next.
+- Maybe, if time allows: sharing, Questions tab.
+- Deliberately cut, to be explained in the case study: simulated subscription, several children, anniversary re-ask, full Settings, tester tools, APK. All stay in `scope.md` as future work; nothing is removed from the docs.
+

@@ -41,8 +41,13 @@ Day 3 progress (10 Dec):
 - [x] GATE 3 🔒: you approved sign-in, consent, back-up and what's on the server, 10 Dec
 - [x] Committed and live. Open: privacy contact email (fill before testers); pgTAP checks not run on live (not installed there)
 
-Next after Day 3 (decided 8 Dec):
-- [ ] Questions tab only, from Slice 6: browse by pal, star, "Ask today" (about one session, saved on the phone). The rest of Slice 6 (settings) waits.
+Next after Day 3 (decided 11 Dec; replaces the 8 Dec Questions-tab choice):
+- [ ] 1. Transcription (AI): Groq speech-to-text, English only, consent-covered 🔒
+- [ ] 2. Daily reminder: Pick your nudge, Allow alerts, one nudge a day 🔒
+- [ ] 3. Friend-family test (5–10 families, 1–2 weeks), measured with `metrics.md`. Before it: privacy contact email and a simple delete-account option 🔒
+- [ ] 4. Finish the case study: screenshots, tester results, what was cut and why
+- Maybe, if time allows: sharing, Questions tab
+- Deliberately cut (to explain in the case study): simulated subscription, several children, anniversary re-ask, full Settings, tester tools, APK
 
 ---
 
