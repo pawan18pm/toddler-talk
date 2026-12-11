@@ -9,6 +9,9 @@ export type Membership = { memberId: string; familyId: string; familyCreatedAt: 
 
 export type ServerChild = { id: string; name: string; birthday: string; pal: PalName; createdAt: string };
 
+/** Where an answer's words are (the database's transcript_status). */
+export type WordsStatus = 'pending' | 'done' | 'failed' | 'edited';
+
 export type ServerAnswer = {
   id: string;
   childId: string | null;
@@ -20,7 +23,13 @@ export type ServerAnswer = {
   mimeType: string;
   durationMs: number;
   recordedAt: string;
+  /** null until the words are written out. */
+  transcript: string | null;
+  transcriptStatus: WordsStatus;
 };
+
+/** What the transcribe server function answered. "skipped" = the words were already there. */
+export type TranscriptResult = { status: 'done' | 'failed' | 'skipped'; words?: string };
 
 export type Backend = {
   /** This signed-in person's family, or null if they don't have one yet. */
@@ -50,6 +59,10 @@ export type Backend = {
   }): Promise<void>;
   upsertAnswerChild(answerId: string, childId: string, ageMonths: number): Promise<void>;
   setFavourite(answerId: string, favourite: boolean): Promise<void>;
+  /** 🔒 Asks the server to write out an answer's words (audio goes to Groq). */
+  requestTranscript(answerId: string): Promise<TranscriptResult>;
+  /** The parent's own words for an answer. Marked "edited", so transcription never overwrites them. */
+  saveWords(answerId: string, words: string): Promise<void>;
   listChildren(familyId: string): Promise<ServerChild[]>;
   listAnswers(familyId: string): Promise<ServerAnswer[]>;
   downloadAudio(path: string): Promise<ArrayBuffer>;

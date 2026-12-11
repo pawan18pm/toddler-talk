@@ -26,9 +26,10 @@ Where it appears: at account creation (Day 3 sign-up), before the first family i
 - Someone with a share link you make sees only that one answer, until you switch the link off.
 - We don't sell your family's data, and we don't show it to advertisers. (User chose to include this, 10 Dec.)
 
-**Transcription (added in a later update)**
-- The words for each answer are created by an outside service, Groq, using its speech-to-text. Your child's audio is sent to Groq for this. We ask it for English only.
-- [Groq's data-retention terms are checked before launch. Placeholder until then.]
+**Transcription** (made current 11 Dec, version `2026-12-11`)
+- Once an answer is backed up, an outside service, Groq, writes out its words with speech-to-text. We ask it for English only.
+- To do this, your child's audio is sent to Groq, which processes it in the United States. Groq doesn't keep the audio or the words afterwards, and doesn't use them to train its AI.
+- You can change the words at any time with Edit words. The recording itself is never changed.
 
 **How long we keep it, and how to delete**
 - You can delete any answer, or your whole account, from Settings (Slice 6).
@@ -59,3 +60,13 @@ Where it appears: at account creation (Day 3 sign-up), before the first family i
 - Deletion: "You'll be able to delete … from Settings. Until then, email us and we'll do it for you." (Settings isn't built yet.)
 - Transcription section written in future tense, as nothing is sent to Groq on Day 3.
 - The bracketed note about Groq's own retention was left out of the in-app text.
+
+## Transcription goes live (11 Dec 2026) 🔒 for GATE 3
+
+- Section retitled "Transcription", in the present tense. Version bumped to `2026-12-11`. Families who agreed to `2026-12-10` aren't asked again: that version already named Groq as coming (decided by the user, 11 Dec).
+- Groq's terms, checked 11 Dec (console.groq.com/docs/your-data, Services Agreement §4.2, DPA §8.1):
+  - By default, no inputs or outputs are kept for inference, transcription included. The exception: up to 30 days of logs when Groq troubleshoots reliability or investigates abuse.
+  - **Zero Data Retention** (Data Controls) turns that exception off, and is open to all customers. "Groq doesn't keep the audio" is only true with ZDR on. **Turn it on when you create the key (Y8).**
+  - Groq may not train on inputs or outputs unless the customer allows it.
+  - Data is kept in US Google Cloud buckets. Processing is in the US and other subprocessor countries, so the note says "processes it in the United States".
+- Not legal advice. Check before public launch (security-checklist §6).

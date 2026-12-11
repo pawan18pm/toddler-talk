@@ -465,6 +465,15 @@
     // },
   },
 
+  // 🔒 Server functions. `transcribe` checks the parent's sign-in itself
+  // (auth.getUser), so the gateway check is off: it works with Supabase's newer
+  // signing keys too. Calls without a valid sign-in are refused inside.
+  "functions": {
+    "transcribe": {
+      "verify_jwt": false
+    }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

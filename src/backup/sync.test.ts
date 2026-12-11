@@ -3,7 +3,7 @@ import { describe, expect, it } from '@jest/globals';
 import type { Answer, Child, Family, LocalStore } from '@/storage/types';
 
 import type { Backend, Membership, ServerAnswer, ServerChild } from './backend';
-import { ageInMonths, connectFamily, isOffline, notBackedUp, syncFamily } from './sync';
+import { ageInMonths, connectFamily, isOffline, MAX_TRANSCRIBE_TRIES, notBackedUp, syncFamily } from './sync';
 
 // ---------------------------------------------------------------------------
 // Fakes: a phone store and a server that remember what they were given.
@@ -23,7 +23,7 @@ function phone(seed: { family?: Family | null; children?: Child[]; answers?: Ans
   };
 }
 
-function server(opts: { membership?: Membership | null; failOn?: string } = {}) {
+function server(opts: { membership?: Membership | null; failOn?: string; transcribe?: 'ok' | 'fail' | 'offline' } = {}) {
   let membership = opts.membership ?? null;
   const calls: string[] = [];
   const children = new Map<string, ServerChild>();
@@ -62,7 +62,14 @@ function server(opts: { membership?: Membership | null; failOn?: string } = {}) 
     upsertAnswer: async (a) => {
       step('upsertAnswer');
       const rec = recordings.get(a.id)!;
-      answers.set(a.id, { ...a, childId: null, ...rec });
+      const before = answers.get(a.id);
+      answers.set(a.id, {
+        ...a,
+        childId: before?.childId ?? null,
+        ...rec,
+        transcript: before?.transcript ?? null,
+        transcriptStatus: before?.transcriptStatus ?? 'pending',
+      });
     },
     upsertAnswerChild: async (answerId, childId) => {
       step('upsertAnswerChild');
@@ -73,6 +80,25 @@ function server(opts: { membership?: Membership | null; failOn?: string } = {}) 
     setFavourite: async (id, fav) => {
       step('setFavourite');
       answers.get(id)!.favourite = fav;
+    },
+    requestTranscript: async (id) => {
+      step('requestTranscript');
+      const a = answers.get(id)!;
+      if (opts.transcribe === 'offline') throw new Error('Failed to fetch');
+      if (a.transcriptStatus !== 'pending' && a.transcriptStatus !== 'failed') return { status: 'skipped' };
+      if (opts.transcribe === 'fail') {
+        a.transcriptStatus = 'failed';
+        return { status: 'failed' };
+      }
+      a.transcript = 'Pink. Because pink is cuddly.';
+      a.transcriptStatus = 'done';
+      return { status: 'done', words: a.transcript };
+    },
+    saveWords: async (id, words) => {
+      step('saveWords');
+      const a = answers.get(id)!;
+      a.transcript = words;
+      a.transcriptStatus = 'edited';
     },
     listChildren: async () => [...children.values()],
     listAnswers: async () => [...answers.values()],
@@ -149,7 +175,7 @@ describe('syncFamily', () => {
     const s = server();
     const r = await syncFamily(local, s.backend, ids, stamp);
     expect(r).toEqual({ uploaded: 1, downloaded: 0, waiting: 0 });
-    expect(s.calls).toEqual(['upsertChild', 'uploadAudio', 'upsertRecording', 'upsertAnswer', 'upsertAnswerChild']);
+    expect(s.calls).toEqual(['upsertChild', 'uploadAudio', 'upsertRecording', 'upsertAnswer', 'upsertAnswerChild', 'requestTranscript']);
     expect(s.files.has(`families/f-server/${ANSWER.id}.webm`)).toBe(true);
     const saved = (await local.listAnswers())[0];
     expect(saved.backedUpAt).toBe(stamp());
@@ -202,6 +228,78 @@ describe('syncFamily', () => {
     const r = await syncFamily(local, s.backend, ids, stamp);
     expect(r.uploaded).toBe(0);
     expect(s.calls).not.toContain('uploadAudio');
+  });
+});
+
+describe('words (transcription and Edit words)', () => {
+  const ids = { familyId: 'f-server', memberId: 'm1' };
+  const words = async (local: LocalStore) => (await local.listAnswers())[0];
+
+  it('asks for the words right after back-up and keeps them on the phone', async () => {
+    const local = phone({ family: FAMILY, children: [CHILD], answers: [ANSWER] });
+    await syncFamily(local, server().backend, ids, stamp);
+    const a = await words(local);
+    expect(a.words).toBe('Pink. Because pink is cuddly.');
+    expect(a.wordsStatus).toBe('done');
+  });
+
+  it('never asks for words of an answer that is only on the phone', async () => {
+    const local = phone({ family: FAMILY, children: [CHILD], answers: [ANSWER] });
+    const s = server({ failOn: 'upsertAnswer' });
+    await expect(syncFamily(local, s.backend, ids, stamp)).rejects.toThrow();
+    expect(s.calls).not.toContain('requestTranscript');
+  });
+
+  it('a transcription failure never undoes the back-up, and retries stop after 3', async () => {
+    const local = phone({ family: FAMILY, children: [CHILD], answers: [ANSWER] });
+    const s = server({ transcribe: 'fail' });
+    for (let i = 0; i < MAX_TRANSCRIBE_TRIES + 2; i++) await syncFamily(local, s.backend, ids, stamp);
+    const a = await words(local);
+    expect(a.backedUpAt).toBe(stamp());
+    expect(a.words).toBeUndefined();
+    expect(a.wordsStatus).toBe('failed');
+    expect(s.calls.filter((c) => c === 'requestTranscript')).toHaveLength(MAX_TRANSCRIBE_TRIES);
+  });
+
+  it('no internet for transcription counts as a try, and the answer stays backed up', async () => {
+    const local = phone({ family: FAMILY, children: [CHILD], answers: [ANSWER] });
+    await syncFamily(local, server({ transcribe: 'offline' }).backend, ids, stamp);
+    const a = await words(local);
+    expect(a.backedUpAt).toBe(stamp());
+    expect(a.transcribeTries).toBe(1);
+  });
+
+  it('sends an edit up, and the server’s words never overwrite it', async () => {
+    const local = phone({ family: FAMILY, children: [CHILD], answers: [ANSWER] });
+    const s = server();
+    await syncFamily(local, s.backend, ids, stamp);
+    await local.saveAnswer({ ...(await words(local)), words: 'Pink. Because pink is a cuddly colour.', wordsStatus: 'edited' });
+    await syncFamily(local, s.backend, ids, stamp);
+    expect(s.answers.get(ANSWER.id)).toMatchObject({ transcript: 'Pink. Because pink is a cuddly colour.', transcriptStatus: 'edited' });
+    expect((await words(local)).words).toBe('Pink. Because pink is a cuddly colour.');
+    expect(s.calls.filter((c) => c === 'saveWords')).toHaveLength(1);
+  });
+
+  it('an edit made before back-up goes up after the answer, and is never transcribed over', async () => {
+    const local = phone({ family: FAMILY, children: [CHILD], answers: [{ ...ANSWER, words: 'Clouds have rain.', wordsStatus: 'edited' }] });
+    const s = server();
+    await syncFamily(local, s.backend, ids, stamp);
+    expect(s.answers.get(ANSWER.id)).toMatchObject({ transcript: 'Clouds have rain.', transcriptStatus: 'edited' });
+    expect(s.calls).not.toContain('requestTranscript');
+  });
+
+  it('brings words and edits from the other phone', async () => {
+    const phoneA = phone({ family: FAMILY, children: [CHILD], answers: [ANSWER] });
+    const s = server();
+    await syncFamily(phoneA, s.backend, ids, stamp);
+    const phoneB = phone({ family: { id: 'family', createdAt: FAMILY.createdAt, serverFamilyId: 'f-server' } });
+    await syncFamily(phoneB, s.backend, ids, stamp);
+    expect((await words(phoneB)).words).toBe('Pink. Because pink is cuddly.');
+
+    await phoneA.saveAnswer({ ...(await words(phoneA)), words: 'Pink!', wordsStatus: 'edited' });
+    await syncFamily(phoneA, s.backend, ids, stamp);
+    await syncFamily(phoneB, s.backend, ids, stamp);
+    expect(await words(phoneB)).toMatchObject({ words: 'Pink!', wordsStatus: 'edited' });
   });
 });
 

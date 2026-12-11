@@ -29,8 +29,8 @@ This is now a **portfolio project, live on Vercel**. These override anything bel
 |---|---|---|
 | 0 | Foundation | A done, B approved (Y3) and live in Mumbai, C live at toddler-talk-blush.vercel.app, D Google sign-in done on Day 3 (10 Dec). E (helpers + tester menu) is Later. |
 | 1 | Flow 1 · First run (core: proves the idea) | Day 1 done on the phone (8 Dec): first-run screens, record and save on the phone. Checked in Android Chrome and iPhone Safari. Day 3 (10 Dec): Back it up with consent, Google sign-in, offline state, back-up reminder; checked on iPhone and a laptop. Pick your nudge and Allow alerts are Later. |
-| 2 | Flow 2 · The daily loop | Swap with Undo done on Day 2 (8 Dec). The rest (nudges, Listen back, transcription) is Later. |
-| 3 | Flow 5 · Relive and share | Day 2 done (8 Dec): Little Book, Play a memory, favourites, Empty Book, and "Try the demo". Sharing, Edit words, Then & now and the offline cache are Later. |
+| 2 | Flow 2 · The daily loop | Swap with Undo done on Day 2 (8 Dec). Transcription built 11 Dec (Groq, words after back-up, app-side retries); waiting for the Groq key and live test. Nudges and Listen back are Later. |
+| 3 | Flow 5 · Relive and share | Day 2 done (8 Dec): Little Book, Play a memory, favourites, Empty Book, and "Try the demo". Edit words built 11 Dec (with transcription). Sharing, Then & now and the offline cache are Later. |
 | 4 | Flow 3 · Several children | Not started |
 | 5 | Flow 8 · Sign in and join | Not started |
 | 6 | Flow 7 · Questions and settings | Not started |

@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
+import { waitingForWords } from '@/backup/sync';
 import { BackIcon, HeartIcon } from '@/components/icons';
 import { PlayButton } from '@/components/PlayButton';
 import { LoadingScreen, Screen } from '@/components/Screen';
@@ -9,17 +10,20 @@ import { hostPal, longDay } from '@/lib/memories';
 import { Pal, PALS } from '@/pals/Pal';
 import { ageLabel } from '@/questions/pick';
 import { useFamily } from '@/state/FamilyProvider';
-import { answerClip } from '@/storage/types';
+import { answerClip, type Answer } from '@/storage/types';
 import { colors, fonts, radius } from '@/theme/theme';
 
 /**
  * 5.2 Play a memory (prototype F5-02): words, question, date, age and pal,
- * a big play button, and the favourite heart.
- * Edit words and Share arrive later, so they aren't shown yet (X4: no dead buttons).
+ * a big play button, the favourite heart, and Edit words (T.1).
+ * Share arrives later, so it isn't shown yet (X4: no dead buttons).
+ *
+ * The words come from transcription after back-up, so until then the card
+ * says where they are, calmly (no error colours).
  */
 export default function MemoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { loading, children, answers, toggleFavourite } = useFamily();
+  const { loading, mode, children, answers, toggleFavourite } = useFamily();
   if (loading) return <LoadingScreen />;
 
   // Back always lands on the Book, even when this page was opened straight from a link.
@@ -47,7 +51,17 @@ export default function MemoryScreen() {
   const age = ageLabel(answer.ageYears).replace('Age', 'age');
 
   return (
-    <Screen>
+    <Screen
+      footer={
+        // The demo lives in memory only, so its words can't be edited.
+        mode === 'family' ? (
+          <Button
+            label="Edit words"
+            variant="secondary"
+            onPress={() => router.push({ pathname: '/memory/[id]/edit', params: { id: answer.id } })}
+          />
+        ) : undefined
+      }>
       <View style={styles.top}>
         <IconButton accessibilityLabel="Back to Little Book" onPress={back}>
           <BackIcon />
@@ -76,7 +90,7 @@ export default function MemoryScreen() {
           </AppText>
         ) : (
           <AppText variant="body" color={colors.inkSoft} style={styles.noWords}>
-            {child.name}’s words will show here once they’re written out.
+            {wordsNote(answer, child.name)}
           </AppText>
         )}
         {clip && (
@@ -87,6 +101,16 @@ export default function MemoryScreen() {
       </View>
     </Screen>
   );
+}
+
+/** What the card says while there are no words to show. */
+function wordsNote(answer: Answer, name: string): string {
+  if (answer.words === '') return `No words caught this time. Tap play to hear ${name}.`;
+  if (!answer.backedUpAt) return `${name}’s words will show here once this answer is backed up.`;
+  if (answer.wordsStatus === 'failed' && !waitingForWords(answer)) {
+    return `We couldn’t write out ${name}’s words this time. You can type them in.`;
+  }
+  return `Writing out ${name}’s words…`;
 }
 
 const styles = StyleSheet.create({

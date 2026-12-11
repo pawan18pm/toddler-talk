@@ -1,10 +1,11 @@
 /**
- * 🔒 The privacy note, approved 10 Dec 2026 (docs/04-engineering/privacy-note-draft.md).
+ * 🔒 The privacy note, approved 10 Dec 2026; Transcription section made current 11 Dec
+ * (docs/04-engineering/privacy-note-draft.md).
  * The /privacy page shows it, and the consent line on 1.11 links to it.
  * Change the version whenever the words change: consent is recorded against it.
  * Not legal advice; check before public launch (security-checklist §6).
  */
-export const PRIVACY_NOTE_VERSION = '2026-12-10';
+export const PRIVACY_NOTE_VERSION = '2026-12-11';
 
 /** Placeholder until the project's own Gmail exists. Must be filled before testers start. */
 export const PRIVACY_CONTACT_EMAIL = '[PRIVACY CONTACT EMAIL]';
@@ -36,9 +37,11 @@ export const PRIVACY_NOTE: NoteSection[] = [
     ],
   },
   {
-    title: 'Transcription (added in a later update)',
+    title: 'Transcription',
     lines: [
-      'The words for each answer will be created by an outside service, Groq, using its speech-to-text. Your child’s audio will be sent to Groq for this. We ask it for English only.',
+      'Once an answer is backed up, an outside service, Groq, writes out its words with speech-to-text. We ask it for English only.',
+      'To do this, your child’s audio is sent to Groq, which processes it in the United States. Groq doesn’t keep the audio or the words afterwards, and doesn’t use them to train its AI.',
+      'You can change the words at any time with Edit words. The recording itself is never changed.',
     ],
   },
   {

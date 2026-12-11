@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 import type { PalName } from '@/pals/Pal';
 
-import type { Backend, ServerAnswer, ServerChild } from './backend';
+import type { Backend, ServerAnswer, ServerChild, TranscriptResult, WordsStatus } from './backend';
 
 /**
  * 🔒 Back-up through Supabase. Every call runs as the signed-in parent, so the
@@ -91,6 +91,16 @@ export function supabaseBackend(db: SupabaseClient): Backend {
       await must(db.from('answers').update({ is_favourite: favourite }).eq('id', answerId));
     },
 
+    async requestTranscript(answerId) {
+      const { data, error } = await db.functions.invoke('transcribe', { body: { answerId } });
+      if (error) throw new Error(error.message);
+      return data as TranscriptResult;
+    },
+
+    async saveWords(answerId, words) {
+      await must(db.from('answers').update({ transcript: words, transcript_status: 'edited' }).eq('id', answerId));
+    },
+
     async listChildren(familyId) {
       const rows = await must(
         db.from('children').select('id, name, birthday, pal, created_at').eq('family_id', familyId).is('removed_at', null).order('created_at'),
@@ -110,7 +120,7 @@ export function supabaseBackend(db: SupabaseClient): Backend {
       const rows = await must(
         db
           .from('answers')
-          .select('id, question_id, question_text, asked_on, is_favourite, recordings(storage_path, mime_type, duration_ms, recorded_at), answer_children(child_id)')
+          .select('id, question_id, question_text, asked_on, is_favourite, transcript, transcript_status, recordings(storage_path, mime_type, duration_ms, recorded_at), answer_children(child_id)')
           .eq('family_id', familyId)
           .order('created_at'),
       );
@@ -120,6 +130,8 @@ export function supabaseBackend(db: SupabaseClient): Backend {
         question_text: string;
         asked_on: string;
         is_favourite: boolean;
+        transcript: string | null;
+        transcript_status: WordsStatus;
         recordings: Rec | Rec[] | null;
         answer_children: { child_id: string }[] | null;
       };
@@ -139,6 +151,8 @@ export function supabaseBackend(db: SupabaseClient): Backend {
             mimeType: rec.mime_type,
             durationMs: rec.duration_ms,
             recordedAt: rec.recorded_at,
+            transcript: r.transcript,
+            transcriptStatus: r.transcript_status,
           },
         ];
       });

@@ -5,6 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*'],
+    // Server functions run on Deno (Supabase), not in the app: Supabase bundles and checks them on deploy.
+    ignores: ['dist/*', 'supabase/functions/**/index.ts'],
   },
 ]);

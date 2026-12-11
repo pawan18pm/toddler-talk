@@ -2,7 +2,7 @@ import { now } from '@/lib/now';
 import { ageInYears } from '@/questions/pick';
 import type { Answer, Child, Family, LocalStore } from '@/storage/types';
 
-import type { Backend } from './backend';
+import type { Backend, TranscriptResult } from './backend';
 
 /**
  * 🔒 Back-up: copies the phone's family to the server, and brings it back on a
@@ -28,6 +28,21 @@ export type ConnectResult =
   | { kind: 'other-family' }
   /** The phone's family has no recorded consent, so no server family is made. */
   | { kind: 'no-consent' };
+
+/** Most times one phone asks for an answer's words before giving up. */
+export const MAX_TRANSCRIBE_TRIES = 3;
+/** Most answers sent for words in one back-up run (Groq's free tier allows 20 a minute). */
+const WORDS_PER_RUN = 5;
+
+/** The parent edited the words, and the server hasn't confirmed the latest edit yet. */
+export function hasUnsentEdit(a: Answer): boolean {
+  return !!a.backedUpAt && a.wordsStatus === 'edited' && a.backedUpWords !== a.words;
+}
+
+/** Backed up, but its words haven't arrived on this phone (and it's still worth asking). */
+export function waitingForWords(a: Answer): boolean {
+  return !!a.backedUpAt && a.words === undefined && (a.transcribeTries ?? 0) < MAX_TRANSCRIBE_TRIES;
+}
 
 /** Can this answer go to the server? (Demo clips and unusual ids or formats stay on the phone.) */
 export function canBackUp(a: Answer, childIds: Set<string>): boolean {
@@ -140,15 +155,22 @@ export async function syncFamily(
     uploaded += 1;
   }
 
-  // 3. Hearts changed after back-up.
+  // 3. Hearts and edited words changed after back-up.
   for (const a of await local.listAnswers()) {
     if (a.backedUpAt && a.backedUpFavourite !== a.favourite) {
       await backend.setFavourite(a.id, a.favourite);
       await local.saveAnswer({ ...a, backedUpFavourite: a.favourite });
     }
   }
+  for (const a of await local.listAnswers()) {
+    if (hasUnsentEdit(a)) {
+      await backend.saveWords(a.id, a.words ?? '');
+      await local.saveAnswer({ ...a, backedUpWords: a.words ?? '' });
+    }
+  }
 
-  // 4. What's on the server but not on this phone (a new phone, or another parent's phone).
+  // 4. What's on the server but not on this phone (a new phone, or another parent's phone),
+  //    and words written out (or edited) since this phone last looked.
   let downloaded = 0;
   const serverChildren = await backend.listChildren(familyId);
   const knownChildren = new Set((await local.listChildren()).map((c) => c.id));
@@ -158,9 +180,18 @@ export async function syncFamily(
     await local.saveChild({ id: c.id, name: c.name, birthday: c.birthday, pal: c.pal, order: order++ });
   }
   const birthdays = new Map([...(await local.listChildren())].map((c) => [c.id, c.birthday]));
-  const knownAnswers = new Set((await local.listAnswers()).map((a) => a.id));
-  for (const s of await backend.listAnswers(familyId)) {
-    if (knownAnswers.has(s.id) || !s.childId) continue;
+  const localAnswers = new Map((await local.listAnswers()).map((a) => [a.id, a]));
+  const serverAnswers = await backend.listAnswers(familyId);
+  for (const s of serverAnswers) {
+    const mine = localAnswers.get(s.id);
+    if (mine) {
+      if (!mine.backedUpAt || hasUnsentEdit(mine)) continue;
+      if (s.transcript !== null && (mine.words !== s.transcript || mine.wordsStatus !== s.transcriptStatus)) {
+        await local.saveAnswer({ ...mine, words: s.transcript, wordsStatus: s.transcriptStatus, backedUpWords: s.transcript });
+      }
+      continue;
+    }
+    if (!s.childId) continue;
     const audio = await backend.downloadAudio(s.storagePath);
     const birthday = birthdays.get(s.childId);
     const [y, m, d] = s.askedOn.split('-').map(Number);
@@ -176,10 +207,34 @@ export async function syncFamily(
       mimeType: s.mimeType,
       audio,
       favourite: s.favourite,
+      ...(s.transcript !== null ? { words: s.transcript, backedUpWords: s.transcript } : {}),
+      wordsStatus: s.transcriptStatus,
       backedUpAt: stamp(),
       backedUpFavourite: s.favourite,
     });
     downloaded += 1;
+  }
+
+  // 5. 🔒 Words still waiting on the server: ask for them (audio goes to Groq).
+  //    A few per run, to stay inside Groq's free limits. A failure never undoes the back-up.
+  const stillWaiting = serverAnswers.filter((s) => s.transcriptStatus === 'pending' || s.transcriptStatus === 'failed');
+  let asked = 0;
+  for (const s of stillWaiting) {
+    if (asked >= WORDS_PER_RUN) break;
+    const mine = (await local.listAnswers()).find((a) => a.id === s.id);
+    if (!mine || !waitingForWords(mine)) continue;
+    asked += 1;
+    let result: TranscriptResult | null = null;
+    try {
+      result = await backend.requestTranscript(s.id);
+    } catch {
+      result = null;
+    }
+    if (result?.status === 'done' && result.words !== undefined) {
+      await local.saveAnswer({ ...mine, words: result.words, wordsStatus: 'done', backedUpWords: result.words });
+    } else if (result?.status !== 'skipped') {
+      await local.saveAnswer({ ...mine, wordsStatus: 'failed', transcribeTries: (mine.transcribeTries ?? 0) + 1 });
+    }
   }
 
   const waiting = notBackedUp(await local.listAnswers()).length;

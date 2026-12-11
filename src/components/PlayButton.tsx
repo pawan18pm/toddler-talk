@@ -24,6 +24,7 @@ export function PlayButton({
   color = colors.tangerine,
   iconColor = colors.ink,
   size = 'normal',
+  label,
 }: {
   source: ClipSource;
   durationMs: number;
@@ -31,6 +32,8 @@ export function PlayButton({
   color?: string;
   iconColor?: string;
   size?: 'normal' | 'large';
+  /** Words in place of the dots, e.g. "Listen while you edit" (prototype T.1). */
+  label?: string;
 }) {
   const [playing, setPlaying] = useState(false);
   const playback = useRef<Playback | null>(null);
@@ -74,11 +77,17 @@ export function PlayButton({
       <IconButton accessibilityLabel={playing ? 'Pause' : 'Play'} onPress={toggle} diameter={large ? 60 : 48} backgroundColor={buttonColor}>
         {playing ? <PauseIcon color={buttonIcon} size={large ? 20 : 18} /> : <PlayIcon color={buttonIcon} size={large ? 20 : 18} />}
       </IconButton>
-      <View style={styles.dots} aria-hidden>
-        {DOTS.map((d, i) => (
-          <View key={i} style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: i < 2 || (large && i < 3) ? colors.ink : color }} />
-        ))}
-      </View>
+      {label ? (
+        <AppText variant="label" style={styles.label}>
+          {label}
+        </AppText>
+      ) : (
+        <View style={styles.dots} aria-hidden>
+          {DOTS.map((d, i) => (
+            <View key={i} style={{ width: d, height: d, borderRadius: d / 2, backgroundColor: i < 2 || (large && i < 3) ? colors.ink : color }} />
+          ))}
+        </View>
+      )}
       <AppText variant="small" style={styles.time}>
         {formatDuration(durationMs)}
       </AppText>
@@ -89,5 +98,6 @@ export function PlayButton({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   dots: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 4 },
+  label: { flex: 1, fontFamily: fonts.text800 },
   time: { fontFamily: fonts.text800 },
 });

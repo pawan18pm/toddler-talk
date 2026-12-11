@@ -1,3 +1,4 @@
+import type { WordsStatus } from '@/backup/backend';
 import type { PalName } from '@/pals/Pal';
 
 /** What the app keeps on the phone (Day 1). The cloud copy arrives on Day 3. */
@@ -40,8 +41,17 @@ export type Answer = {
   audio?: ArrayBuffer;
   /** Demo answers only: a clip served from our own site (public/demo). */
   audioUri?: string;
-  /** What the child said, in words. Real answers get these with transcription (Later). */
+  /**
+   * What the child said, in words. Written out by transcription after back-up,
+   * or typed by the parent (Edit words). "" = nothing was caught.
+   */
   words?: string;
+  /** Where the words are: waiting, written out, failed, or edited by the parent. */
+  wordsStatus?: WordsStatus;
+  /** The words as last confirmed by the server, so an edit is sent again until it lands. */
+  backedUpWords?: string;
+  /** How many times this phone asked for the words and got no answer (stops at 3). */
+  transcribeTries?: number;
   favourite: boolean;
   /** ISO time the server confirmed it has every part of this answer. Missing = only on this phone. */
   backedUpAt?: string;

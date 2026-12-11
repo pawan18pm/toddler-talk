@@ -43,6 +43,13 @@ Day 3 progress (10 Dec):
 
 Next after Day 3 (decided 11 Dec; replaces the 8 Dec Questions-tab choice):
 - [ ] 1. Transcription (AI): Groq speech-to-text, English only, consent-covered 🔒
+  - [x] GATE 1: plan approved, with Edit words, and consent wording updated without a re-ask (11 Dec)
+  - [x] Built: `transcribe` server function, words in back-up, Play a memory states, Edit words, privacy note v2026-12-11
+  - [x] Claude's checks: typecheck, lint, 45 tests (12 new), web build, screens checked in the browser pane
+  - [x] Y8 (you): Groq key with Zero Data Retention on, set in Supabase secrets (11 Dec). Function deployed (`--use-api`); it refuses calls without a real sign-in. App code pushed for the phone test.
+  - [ ] GATE 2: on the live site (Android Chrome and iPhone Safari), words appear within about a minute; an edit shows on the other phone; a silent clip says "No words caught"
+  - [ ] GATE 3 🔒: you approve the server function, audio going to Groq, and the privacy wording
+  - [ ] Committed and live
 - [ ] 2. Daily reminder: Pick your nudge, Allow alerts, one nudge a day 🔒
 - [ ] 3. Friend-family test (5–10 families, 1–2 weeks), measured with `metrics.md`. Before it: privacy contact email and a simple delete-account option 🔒
 - [ ] 4. Finish the case study: screenshots, tester results, what was cut and why
@@ -105,6 +112,7 @@ Next after Day 3 (decided 11 Dec; replaces the 8 Dec Questions-tab choice):
 | Y5 | Create free **GitHub** and **Vercel** accounts (sign in to Vercel with GitHub) | Session C | [x] |
 | Y6 | Create a free **Supabase** account and a project in **Mumbai** | Session D | [x] (project `toddler-talk`, ap-south-1, 10 Dec) |
 | Y7 | Create a free **Google Cloud** OAuth client (Claude guides you) | Session D | [x] (Google enabled in Supabase; sign-in hands off to Google correctly, 10 Dec) |
+| Y8 | 🔒 Create a free **Groq** account and API key; turn on **Zero Data Retention** (Settings → Data Controls); run `npx supabase secrets set GROQ_API_KEY=…` yourself | Transcription GATE 2 | [x] (11 Dec) |
 | — | ~~Brevo, Expo account, Android app ID, signing key~~ → moved to the bonus APK slice | Bonus | — |
 
 ---

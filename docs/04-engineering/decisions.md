@@ -237,3 +237,25 @@ Append at the end of every session: what was **built**, **decided** and **assume
 - Maybe, if time allows: sharing, Questions tab.
 - Deliberately cut, to be explained in the case study: simulated subscription, several children, anniversary re-ask, full Settings, tester tools, APK. All stay in `scope.md` as future work; nothing is removed from the docs.
 
+## 11 Dec 2026: Transcription (AI) and Edit words 🔒
+
+**Built**
+- Server function `supabase/functions/transcribe`. It runs as the signed-in parent, so the access rules decide what it can read and write; it never uses the service key. It sends one answer's audio to Groq Whisper (`whisper-large-v3`, `language=en`, `temperature=0`) and saves the words with status `done`. It never overwrites `edited` words. Its logs hold only the answer id and the outcome.
+- `clean.ts`: drops segments Whisper marks as probably silence (`no_speech_prob` ≥ 0.6) and known phantom phrases ("Thank you.") that come with doubt, then caps the words at 2,000 characters. If nothing is left, the words are empty and the app says "No words caught".
+- Back-up: words come down to every phone, an edit goes up (status `edited`), missing words are asked for after each back-up (5 per run, 3 tries per answer per phone), and the app now backs up once on open so the other phone's edits arrive.
+- Play a memory: words, or a calm note (not backed up yet / writing out / no words caught / couldn't write them out), plus an Edit words button (hidden in the demo). Edit words screen (N-12) with "Listen while you edit". `PlayButton` gained an optional label.
+- Privacy note: Transcription section now in the present tense, version `2026-12-11`.
+
+**Decided**
+- Edit words is part of this session (user, 11 Dec).
+- Consent: wording updated, no re-ask. The `2026-12-10` version already named Groq as coming (user, 11 Dec).
+- Retries come from the app, not `pg_cron`: a scheduled job would need the service key. Answers that are only on the phone get no words.
+- `verify_jwt` is off for `transcribe`; the function checks the sign-in itself (`auth.getUser`), so it works with Supabase's newer signing keys.
+- Accepted risk: a parent could keep re-asking for their own failed answers. Cost ₹0 (free tier); worst case is Groq's rate limit.
+- "Whose answer?" tags on Edit words are left out (one child per family).
+
+**Assumed / checked**
+- Groq terms (checked 11 Dec, details in `privacy-note-draft.md`): no inputs kept by default, apart from up to 30 days of abuse or reliability logs, which Zero Data Retention turns off; no training on inputs; processed in the US. The note's "doesn't keep" line needs **ZDR switched on** (Y8).
+- Groq lists 20 requests a minute and 2,000 a day for whisper-large-v3; it may be lower on the free plan. Either way it's plenty for 5–10 families.
+- The server function hasn't run yet (no Deno here, no Groq key yet). It is tested on the live project after Y8.
+

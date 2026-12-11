@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import { supabase } from '@/backend/supabase';
 import { supabaseBackend } from '@/backup/supabaseBackend';
-import { connectFamily, isOffline, notBackedUp, syncFamily } from '@/backup/sync';
+import { connectFamily, hasUnsentEdit, isOffline, notBackedUp, syncFamily, waitingForWords } from '@/backup/sync';
 import { PRIVACY_NOTE_VERSION } from '@/legal/privacyNote';
 
 import { sampleFamily } from '@/demo/sampleFamily';
@@ -77,6 +77,8 @@ type FamilyState = {
   /** How many swaps are on screen right now (0 = the day's first question). */
   swapCount(child: Child): number;
   toggleFavourite(answerId: string): Promise<void>;
+  /** Edit words (T.1): saves the parent's words on the phone; back-up sends them on. Audio never changes. */
+  saveWords(answerId: string, words: string): Promise<void>;
   /** The answer this child saved today, if any. */
   answerToday(child: Child): Answer | undefined;
   session: RecordingSession | null;
@@ -274,6 +276,17 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
     [store, answers],
   );
 
+  const saveWords = useCallback(
+    async (answerId: string, words: string) => {
+      const found = answers.find((a) => a.id === answerId);
+      if (!found) return;
+      const updated: Answer = { ...found, words: words.trim().slice(0, 2000), wordsStatus: 'edited' };
+      await store.saveAnswer(updated);
+      setAnswers((prev) => prev.map((a) => (a.id === answerId ? updated : a)));
+    },
+    [store, answers],
+  );
+
   const startRecording = useCallback(async (input: Omit<RecordingSession, 'startedAt'>) => {
     setPendingTake(null);
     const result = await recorder.start();
@@ -353,12 +366,19 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
     }
   }, [mode, user, displayName, reload]);
 
-  // Quietly keep the back-up current: when the app opens signed in, and after each change.
+  // Quietly keep the back-up current: when the app opens signed in (to bring down
+  // answers and words from the other phone), and after each change on this one.
   // Failures are fine here: the answer is on the phone, and Today shows a gentle reminder.
-  const answersKey = answers.map((a) => `${a.id}:${a.favourite ? 1 : 0}:${a.backedUpAt ? 1 : 0}`).join(',');
+  const answersKey = answers
+    .map((a) => `${a.id}:${a.favourite ? 1 : 0}:${a.backedUpAt ? 1 : 0}:${a.wordsStatus ?? '-'}:${a.words === undefined ? 0 : a.words.length}`)
+    .join(',');
+  const syncedOnOpen = useRef(false);
   useEffect(() => {
     if (loading || mode !== 'family' || !user || !family?.serverFamilyId) return;
-    if (!answers.some((a) => !a.backedUpAt || a.backedUpFavourite !== a.favourite)) return;
+    const firstTime = !syncedOnOpen.current;
+    syncedOnOpen.current = true;
+    const needs = answers.some((a) => !a.backedUpAt || a.backedUpFavourite !== a.favourite || hasUnsentEdit(a) || waitingForWords(a));
+    if (!firstTime && !needs) return;
     void backUp();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, mode, user, family?.serverFamilyId, answersKey]);
@@ -380,6 +400,7 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
       undoSwap,
       swapCount,
       toggleFavourite,
+      saveWords,
       answerToday,
       session,
       pendingTake,
@@ -391,7 +412,7 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
       backUp,
       waitingCount,
     }),
-    [mode, enterDemo, leaveDemo, loading, family, kids, answers, addChild, todaysQuestion, swap, undoSwap, swapCount, toggleFavourite, answerToday, session, pendingTake, startRecording, stopRecording, cancelRecording, keepTake, recordConsent, backUp, waitingCount],
+    [mode, enterDemo, leaveDemo, loading, family, kids, answers, addChild, todaysQuestion, swap, undoSwap, swapCount, toggleFavourite, saveWords, answerToday, session, pendingTake, startRecording, stopRecording, cancelRecording, keepTake, recordConsent, backUp, waitingCount],
   );
 
   return <FamilyContext.Provider value={value}>{content}</FamilyContext.Provider>;
