@@ -21,14 +21,19 @@ import { space } from '@/theme/theme';
  * then can the nudge arrive.
  */
 export default function PickNudgeScreen() {
-  const { loading, children, family, saveNudge } = useFamily();
+  const { loading, children } = useFamily();
+  // The form starts from any nudge already saved, so it waits until the family has loaded.
+  if (loading) return <LoadingScreen />;
+  if (children.length === 0) return <Redirect href="/welcome" />;
+  return <PickNudgeForm />;
+}
+
+function PickNudgeForm() {
+  const { family, saveNudge } = useFamily();
   const [time, setTime] = useState(family?.nudge?.time ?? DEFAULT_TIME);
   const [moments, setMoments] = useState<Moment[]>(family?.nudge?.moments ?? DEFAULT_MOMENTS);
   const [busy, setBusy] = useState(false);
   const [homeScreenTip, setHomeScreenTip] = useState(false);
-
-  if (loading) return <LoadingScreen />;
-  if (children.length === 0) return <Redirect href="/welcome" />;
 
   const next = () => router.replace('/first-question');
 

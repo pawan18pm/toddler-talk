@@ -101,7 +101,12 @@ type FamilyState = {
   waitingCount: number;
   /** Saves the daily nudge on this phone (1.4, S.2); back-up sends it on. Does nothing in the demo. */
   saveNudge(nudge: NudgeSettings): Promise<void>;
+  /** 🔒 Sends the nudge (and this browser's push address) to the server now, and says whether it landed. */
+  sendNudge(): Promise<NudgeSendResult>;
 };
+
+/** How sending the nudge to the server ended, for S.2 Nudge time to show. */
+export type NudgeSendResult = 'saved' | 'not-backed-up' | 'offline' | 'error' | 'demo';
 
 const FamilyContext = createContext<FamilyState | null>(null);
 
@@ -400,6 +405,27 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
     }
   }, [mode, user, displayName, reload, onScreenToday]);
 
+  const sendNudge = useCallback(async (): Promise<NudgeSendResult> => {
+    if (mode !== 'family') return 'demo';
+    const before = await localStore.getFamily();
+    if (!user || !before?.serverFamilyId) return 'not-backed-up';
+    const landed = async () => {
+      const f = await localStore.getFamily();
+      const address = await notifications.address();
+      // The nudge itself, and (if alerts are on) this browser's address, are both confirmed.
+      return !!f && !f.nudgeUnsent && (!address || f.pushEndpoint === address.endpoint);
+    };
+    // A back-up may already be running from before the save: give it a second go if so.
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const outcome = await backUp();
+      if (outcome === 'offline') return 'offline';
+      if (outcome !== 'done') return outcome === 'signed-out' || outcome === 'no-family' ? 'not-backed-up' : 'error';
+      if (await landed()) return 'saved';
+    }
+    return 'error';
+  }, [mode, user, backUp]);
+
+
   // Quietly keep the back-up current: when the app opens signed in (to bring down
   // answers and words from the other phone), and after each change on this one.
   // Failures are fine here: the answer is on the phone, and Today shows a gentle reminder.
@@ -454,8 +480,9 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
       backUp,
       waitingCount,
       saveNudge,
+      sendNudge,
     }),
-    [mode, enterDemo, leaveDemo, loading, family, kids, answers, addChild, todaysQuestion, swap, undoSwap, swapCount, toggleFavourite, saveWords, answerToday, session, pendingTake, startRecording, stopRecording, cancelRecording, keepTake, recordConsent, backUp, waitingCount, saveNudge],
+    [mode, enterDemo, leaveDemo, loading, family, kids, answers, addChild, todaysQuestion, swap, undoSwap, swapCount, toggleFavourite, saveWords, answerToday, session, pendingTake, startRecording, stopRecording, cancelRecording, keepTake, recordConsent, backUp, waitingCount, saveNudge, sendNudge],
   );
 
   return <FamilyContext.Provider value={value}>{content}</FamilyContext.Provider>;
