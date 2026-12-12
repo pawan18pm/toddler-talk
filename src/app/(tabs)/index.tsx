@@ -21,7 +21,7 @@ import { colors, fonts, onColor, radius, size, space } from '@/theme/theme';
  * 2.2 Today (prototype F2-02): where the app opens once a child is added.
  * Once today's answer is saved, a "Saved today" card plays it back.
  * Swap (2.3, prototype F2-03) shows another question for the same age band,
- * with Undo. The Settings gear arrives with Slice 6.
+ * with Undo. The gear opens S.2 Nudge time (the rest of Settings is cut for the test).
  * 2.2b (prototype N-16): from the day after an answer is saved, a gentle card
  * says it's only on this phone, until it's backed up. No red badges.
  */
@@ -63,7 +63,7 @@ export default function TodayScreen() {
         <View style={styles.header}>
           <AppText variant="wordmark">toddler talk</AppText>
           <View style={styles.headerRight}>
-            <IconButton accessibilityLabel="Settings">
+            <IconButton accessibilityLabel="Settings" onPress={() => router.push('/nudge-time')}>
               <GearIcon />
             </IconButton>
             <ChildAvatar child={child} label={`Asking ${child.name}`} />

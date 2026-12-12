@@ -75,7 +75,7 @@ export default function AddChildScreen() {
 
   const done = async () => {
     if (formFilled) await save();
-    router.replace('/first-question');
+    router.replace('/pick-nudge');
   };
 
   return (
@@ -92,7 +92,7 @@ export default function AddChildScreen() {
           <Button label="+ Add another child" variant="secondary" onPress={addAnother} disabled={!formFilled || saving} style={styles.another} />
         </>
       }>
-      <StepHeader step={2} of={2} backTo="/pals" />
+      <StepHeader step={2} of={3} backTo="/pals" />
       <AppText variant="title" accessibilityRole="header" style={[styles.title, short && styles.titleShort]}>
         Add your child
       </AppText>

@@ -265,3 +265,30 @@ Append at the end of every session: what was **built**, **decided** and **assume
 - While testing: the laptop holds its own separate family that was never backed up (the 10 Dec "other family" case), so it rightly got no words.
 - GATE 3 approved by the user.
 
+
+## 11 Dec 2026: Daily reminder (Pick your nudge, Allow alerts, one nudge a day) 🔒, in progress
+
+**Built**
+- Screens: 1.4 Pick your nudge (`pick-nudge.tsx`, F1-04) after Add your child, with Remind me / Skip for now; setup dots now 3 steps. 1.5 Allow alerts is the browser's own prompt, asked straight from the Remind me tap. S.2 Nudge time (`nudge-time.tsx`, N-05) from the gear on Today: Nudge me switch, time, moments, Save, and "Nudges are off on this phone" with how to turn them on. 1.14 Not right now names tonight's nudge time. Shared `NudgePicker` and `AlertHelp`.
+- Notifications interface `src/notifications/notifications.{web,native}.ts` (native is a stub: APK cut). Web: service worker `public/sw.js` (shows the nudge, Open / Not today; no caching), `public/manifest.json`, icons and `public/index.html` so iPhone can add it as a Home Screen app.
+- 🔒 Back-up sends the nudge (`src/backup/nudgeSync.ts`): nudge time and moments (this phone's change wins until sent, otherwise the server's comes down), this browser's push address for this parent (an old one is removed), and the next 7 days of questions per child to `daily_questions` (`src/notifications/week.ts`, using `pickTodaysQuestion`; today's row is the swapped one, or the answered one). A failure here never fails the back-up. A swap or nudge change triggers a back-up.
+- 🔒 Server function `supabase/functions/send-nudges`: called every 15 minutes by `pg_cron` + `pg_net` (migration `20261211000001_nudge_cron.sql`), with a shared secret (`NUDGE_CRON_SECRET`, also in Vault). Uses the service role key (first use) to find families due in their own time zone (up to an hour after their time), claims `notifications_sent` first (one nudge per family per day), sends one Web Push per parent browser, deletes addresses the browser dropped (404/410), and frees the claim if nothing got through. Skips a family whose children have all answered today. Logs only counts. Logic in `plan.ts`, tested with Jest.
+- Privacy note: new section "The daily nudge", version `2026-12-11.2`.
+
+**Decided**
+- The phone uploads the next 7 days of questions so the nudge can name tonight's question (user, 11 Dec).
+- Nudges start once the family is backed up; before that, the time and alert permission are kept on the phone (user, 11 Dec).
+- Only S.2 Nudge time is built from Settings (user, 11 Dec).
+- Plain iPhone Safari gets an "Add to Home Screen" tip instead of the alert prompt (user, 11 Dec).
+- New dependency, server only: `npm:web-push@3.6.7` inside `send-nudges`. Why: Web Push needs RFC 8291 encryption and VAPID signing; `web-push` is the most widely used library for it (well maintained, millions of weekly downloads). The Deno-native `@negrel/webpush` was considered and not used: its README says it hasn't been reviewed by crypto experts. Nothing new in the app's `package.json`.
+- Only parents get nudges (not family-circle members).
+- "Not today" on the nudge just closes it: skipping needs no record (no streaks).
+- Default nudge 6:30pm with Dinner and Bath picked, as in F1-04. Time moves in 15-minute steps to match the job.
+- The nudge title rotates through the family's good moments by day ("A good one for bath time tonight").
+- No new table permissions were needed: `daily_questions` and `push_subscriptions` were already granted and covered by the family-isolation tests.
+
+**Assumed / checked**
+- iPhone Home Screen apps keep their own storage, separate from Safari. A parent who adds the app to the Home Screen must sign in there, and the back-up brings their family down. The tip says "Back up your answers first".
+- Supabase injects `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEYS`) into Edge Functions; the function accepts either.
+- Local checks: migration applies; 145 database checks pass with it; the cron job's call does nothing while the Vault secrets are missing. The send-nudges function could not be run locally (the local function runtime hangs on start, as on 11 Dec), so it is tested on the live project after Y9.
+- In the browser pane, alerts are refused automatically: that proved the "refused" path (setup carries on, S.2 shows "Nudges are off").

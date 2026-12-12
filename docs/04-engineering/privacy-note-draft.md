@@ -31,6 +31,11 @@ Where it appears: at account creation (Day 3 sign-up), before the first family i
 - To do this, your child's audio is sent to Groq, which processes it in the United States. Groq doesn't keep the audio or the words afterwards, and doesn't use them to train its AI.
 - You can change the words at any time with Edit words. The recording itself is never changed.
 
+**The daily nudge** (added 11 Dec, version `2026-12-11.2`)
+- If you turn on the daily nudge, we keep your nudge time and an address your browser makes so we can send alerts to it.
+- Each nudge names your child and tonight's question. It travels through your phone's alert service (Google on Android, Apple on iPhone), encrypted so only your phone can read it.
+- You can turn the nudge off at any time from the gear on Today.
+
 **How long we keep it, and how to delete**
 - You can delete any answer, or your whole account, from Settings (Slice 6).
 - When you delete your account, we wait 30 days (in case you change your mind), then delete your family's answers, recordings and details for good.
@@ -69,4 +74,11 @@ Where it appears: at account creation (Day 3 sign-up), before the first family i
   - **Zero Data Retention** (Data Controls) turns that exception off, and is open to all customers. "Groq doesn't keep the audio" is only true with ZDR on. **Turn it on when you create the key (Y8).**
   - Groq may not train on inputs or outputs unless the customer allows it.
   - Data is kept in US Google Cloud buckets. Processing is in the US and other subprocessor countries, so the note says "processes it in the United States".
+- Not legal advice. Check before public launch (security-checklist §6).
+
+## The daily nudge goes live (11 Dec 2026) 🔒 for GATE 3
+
+- New section "The daily nudge". Version bumped to `2026-12-11.2`. No re-ask, as with transcription (the app has no re-ask; families who agreed to an earlier version keep that record).
+- What's stored: the nudge time and moments (on `families`), and each parent's browser push address (`push_subscriptions`: endpoint and the browser's two public encryption values). Removed when the browser drops it or alerts are switched off.
+- Web Push content is encrypted end to end for the browser (RFC 8291), so Google's (FCM) and Apple's push services pass it on without being able to read the child's name or the question. They do see that a message was sent to that address, and when.
 - Not legal advice. Check before public launch (security-checklist §6).

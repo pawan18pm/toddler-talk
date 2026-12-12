@@ -471,6 +471,11 @@
   "functions": {
     "transcribe": {
       "verify_jwt": false
+    },
+    // `send-nudges` is called only by the pg_cron job, with its own shared
+    // secret (x-nudge-secret). It refuses every other call.
+    "send-nudges": {
+      "verify_jwt": false
     }
   },
 

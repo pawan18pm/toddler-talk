@@ -1,4 +1,5 @@
 import type { WordsStatus } from '@/backup/backend';
+import type { NudgeSettings } from '@/notifications/nudgeTime';
 import type { PalName } from '@/pals/Pal';
 
 /** What the app keeps on the phone (Day 1). The cloud copy arrives on Day 3. */
@@ -10,6 +11,12 @@ export type Family = {
   serverFamilyId?: string;
   /** 🔒 When the parent ticked "I'm the parent or guardian" and agreed to this version of the privacy note. */
   consent?: { version: string; at: string; loggedAt?: string };
+  /** The daily nudge (1.4 Pick your nudge). Missing = not chosen yet; time null = skipped. */
+  nudge?: NudgeSettings;
+  /** The nudge changed on this phone and the server hasn't confirmed it yet. */
+  nudgeUnsent?: boolean;
+  /** 🔒 This browser's push address as last sent to the server, so a changed or dropped one is removed there. */
+  pushEndpoint?: string;
 };
 
 export type Child = {

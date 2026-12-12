@@ -13,7 +13,7 @@ const ORDER: PalName[] = ['bloop', 'tri', 'squish', 'arch'];
 export default function PalsScreen() {
   return (
     <Screen>
-      <StepHeader step={1} of={2} backTo="/welcome" />
+      <StepHeader step={1} of={3} backTo="/welcome" />
       <AppText variant="title" accessibilityRole="header" style={styles.title}>
         Meet the pals
       </AppText>

@@ -2,11 +2,15 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import { supabase } from '@/backend/supabase';
 import { supabaseBackend } from '@/backup/supabaseBackend';
+import { supabaseNudgeBackend, syncNudge } from '@/backup/nudgeSync';
 import { connectFamily, hasUnsentEdit, isOffline, notBackedUp, syncFamily, waitingForWords } from '@/backup/sync';
 import { PRIVACY_NOTE_VERSION } from '@/legal/privacyNote';
 
 import { sampleFamily } from '@/demo/sampleFamily';
 import { dateKey, now } from '@/lib/now';
+import { notifications } from '@/notifications/notifications';
+import type { NudgeSettings } from '@/notifications/nudgeTime';
+import { weekOfQuestions } from '@/notifications/week';
 import type { PalName } from '@/pals/Pal';
 import { QUESTIONS_BY_ID } from '@/questions/bank';
 import { fillName, pickTodaysQuestion, swapQuestion, type PickedQuestion, type PickInput } from '@/questions/pick';
@@ -95,6 +99,8 @@ type FamilyState = {
   backUp(): Promise<BackupOutcome>;
   /** Answers that are only on this phone (always 0 in the demo). */
   waitingCount: number;
+  /** Saves the daily nudge on this phone (1.4, S.2); back-up sends it on. Does nothing in the demo. */
+  saveNudge(nudge: NudgeSettings): Promise<void>;
 };
 
 const FamilyContext = createContext<FamilyState | null>(null);
@@ -337,6 +343,23 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
     setFamily(updated);
   }, [mode, store]);
 
+  const saveNudge = useCallback(
+    async (nudge: NudgeSettings) => {
+      if (mode !== 'family') return;
+      const f = (await store.getFamily()) ?? { id: 'family' as const, createdAt: now().toISOString() };
+      const updated: Family = { ...f, nudge, nudgeUnsent: true };
+      await store.saveFamily(updated);
+      setFamily(updated);
+    },
+    [mode, store],
+  );
+
+  /** Today's question per child as Today shows it (after swaps), for the nudge. */
+  const onScreenToday = useCallback(
+    () => Object.fromEntries(kids.map((k) => [k.id, { questionId: todaysQuestion(k).id, swapped: swapCount(k) > 0 }])),
+    [kids, todaysQuestion, swapCount],
+  );
+
   const backUp = useCallback(async (): Promise<BackupOutcome> => {
     // The demo never touches the server.
     if (mode !== 'family' || !supabase) return 'error';
@@ -351,6 +374,17 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
         const linked = await connectFamily(localStore, backend, { displayName, timeZone });
         if (linked.kind !== 'connected') return linked.kind;
         await syncFamily(localStore, backend, linked, () => now().toISOString());
+        // 🔒 The nudge's details. A failure here never fails the back-up: the answers are safe.
+        try {
+          const [c, a] = await Promise.all([localStore.listChildren(), localStore.listAnswers()]);
+          await syncNudge(localStore, supabaseNudgeBackend(db), linked, {
+            address: await notifications.address(),
+            week: weekOfQuestions(c, a, now(), onScreenToday()),
+            userAgent: typeof navigator !== 'undefined' ? (navigator.userAgent ?? '') : '',
+          });
+        } catch {
+          // Tried again on the next back-up.
+        }
         return 'done';
       } catch (err) {
         return isOffline(err) ? 'offline' : 'error';
@@ -364,7 +398,7 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
     } finally {
       syncing.current = null;
     }
-  }, [mode, user, displayName, reload]);
+  }, [mode, user, displayName, reload, onScreenToday]);
 
   // Quietly keep the back-up current: when the app opens signed in (to bring down
   // answers and words from the other phone), and after each change on this one.
@@ -372,16 +406,24 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
   const answersKey = answers
     .map((a) => `${a.id}:${a.favourite ? 1 : 0}:${a.backedUpAt ? 1 : 0}:${a.wordsStatus ?? '-'}:${a.words === undefined ? 0 : a.words.length}`)
     .join(',');
+  const swapsKey = Object.entries(swaps)
+    .map(([id, s]) => `${id}:${s.dateKey}:${s.ids.join('.')}`)
+    .join(',');
+  const nudgeKey = family?.nudgeUnsent ? `${family.nudge?.time}:${family.nudge?.moments.join('.')}` : '';
   const syncedOnOpen = useRef(false);
+  const lastSwapsKey = useRef('');
   useEffect(() => {
     if (loading || mode !== 'family' || !user || !family?.serverFamilyId) return;
     const firstTime = !syncedOnOpen.current;
     syncedOnOpen.current = true;
     const needs = answers.some((a) => !a.backedUpAt || a.backedUpFavourite !== a.favourite || hasUnsentEdit(a) || waitingForWords(a));
-    if (!firstTime && !needs) return;
+    // A swap or a nudge change also goes up, so tonight's nudge names the right question at the right time.
+    const nudgeChanged = swapsKey !== lastSwapsKey.current || nudgeKey !== '';
+    lastSwapsKey.current = swapsKey;
+    if (!firstTime && !needs && !nudgeChanged) return;
     void backUp();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, mode, user, family?.serverFamilyId, answersKey]);
+  }, [loading, mode, user, family?.serverFamilyId, answersKey, swapsKey, nudgeKey]);
 
   const waitingCount = mode === 'family' ? notBackedUp(answers).length : 0;
 
@@ -411,8 +453,9 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
       recordConsent,
       backUp,
       waitingCount,
+      saveNudge,
     }),
-    [mode, enterDemo, leaveDemo, loading, family, kids, answers, addChild, todaysQuestion, swap, undoSwap, swapCount, toggleFavourite, saveWords, answerToday, session, pendingTake, startRecording, stopRecording, cancelRecording, keepTake, recordConsent, backUp, waitingCount],
+    [mode, enterDemo, leaveDemo, loading, family, kids, answers, addChild, todaysQuestion, swap, undoSwap, swapCount, toggleFavourite, saveWords, answerToday, session, pendingTake, startRecording, stopRecording, cancelRecording, keepTake, recordConsent, backUp, waitingCount, saveNudge],
   );
 
   return <FamilyContext.Provider value={value}>{content}</FamilyContext.Provider>;

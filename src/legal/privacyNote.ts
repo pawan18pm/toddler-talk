@@ -1,11 +1,11 @@
 /**
- * 🔒 The privacy note, approved 10 Dec 2026; Transcription section made current 11 Dec
- * (docs/04-engineering/privacy-note-draft.md).
+ * 🔒 The privacy note, approved 10 Dec 2026; Transcription section made current 11 Dec,
+ * and The daily nudge added 11 Dec (docs/04-engineering/privacy-note-draft.md).
  * The /privacy page shows it, and the consent line on 1.11 links to it.
  * Change the version whenever the words change: consent is recorded against it.
  * Not legal advice; check before public launch (security-checklist §6).
  */
-export const PRIVACY_NOTE_VERSION = '2026-12-11';
+export const PRIVACY_NOTE_VERSION = '2026-12-11.2';
 
 /** Placeholder until the project's own Gmail exists. Must be filled before testers start. */
 export const PRIVACY_CONTACT_EMAIL = '[PRIVACY CONTACT EMAIL]';
@@ -42,6 +42,14 @@ export const PRIVACY_NOTE: NoteSection[] = [
       'Once an answer is backed up, an outside service, Groq, writes out its words with speech-to-text. We ask it for English only.',
       'To do this, your child’s audio is sent to Groq, which processes it in the United States. Groq doesn’t keep the audio or the words afterwards, and doesn’t use them to train its AI.',
       'You can change the words at any time with Edit words. The recording itself is never changed.',
+    ],
+  },
+  {
+    title: 'The daily nudge',
+    lines: [
+      'If you turn on the daily nudge, we keep your nudge time and an address your browser makes so we can send alerts to it.',
+      'Each nudge names your child and tonight’s question. It travels through your phone’s alert service (Google on Android, Apple on iPhone), encrypted so only your phone can read it.',
+      'You can turn the nudge off at any time from the gear on Today.',
     ],
   },
   {

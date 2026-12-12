@@ -3,21 +3,23 @@ import { StyleSheet, View } from 'react-native';
 
 import { LoadingScreen, Screen } from '@/components/Screen';
 import { AppText, Button } from '@/components/ui';
+import { clockText } from '@/notifications/nudgeTime';
 import { Pal, PALS } from '@/pals/Pal';
 import { useFamily } from '@/state/FamilyProvider';
 import { colors, space } from '@/theme/theme';
 
 /**
- * 1.14 Not right now (prototype F1-14). No nudges yet (Later), so the
- * question simply waits on Today. Setup carries on.
+ * 1.14 Not right now (prototype F1-14). The question waits on Today, and
+ * for tonight's nudge if one is set. Setup carries on.
  */
 export default function NotNowScreen() {
-  const { loading, children, todaysQuestion } = useFamily();
+  const { loading, children, family, todaysQuestion } = useFamily();
   if (loading) return <LoadingScreen />;
   const child = children[0];
   if (!child) return <Redirect href="/welcome" />;
   const question = todaysQuestion(child);
   const host = PALS[question.pal];
+  const nudgeAt = family?.nudge?.time ? clockText(family.nudge.time) : null;
 
   return (
     <Screen background={colors.bubblegum} top={90} sides={space.xxl} style={styles.center}>
@@ -26,7 +28,7 @@ export default function NotNowScreen() {
         No problem
       </AppText>
       <AppText variant="body" style={styles.sub}>
-        {host.label} will keep this one for you on Today.
+        {nudgeAt ? `${host.label} will keep this one for tonight’s nudge at ${nudgeAt}.` : `${host.label} will keep this one for you on Today.`}
       </AppText>
       <View style={styles.card}>
         <AppText variant="small" color={colors.inkSoft}>

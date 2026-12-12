@@ -6,8 +6,7 @@ import { IconButton } from '@/components/ui';
 import { colors, size } from '@/theme/theme';
 
 /**
- * Back button and step dots on the setup screens (prototypes 1.2 and 1.3).
- * Two steps for now: Pick your nudge (the third) arrives with nudges, Later.
+ * Back button and step dots on the setup screens (prototypes 1.2, 1.3 and 1.4).
  */
 export function StepHeader({ step, of, backTo }: { step: number; of: number; backTo: string }) {
   const back = () => (router.canGoBack() ? router.back() : router.replace(backTo as never));
