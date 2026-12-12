@@ -20,6 +20,8 @@ export type NudgeBackend = {
   setNudge(familyId: string, nudge: NudgeSettings): Promise<void>;
   savePushAddress(memberId: string, address: PushAddress, userAgent: string): Promise<void>;
   removePushAddress(endpoint: string): Promise<void>;
+  /** Is this browser's address on the server, for this parent? (Read back after saving.) */
+  hasPushAddress(endpoint: string): Promise<boolean>;
   saveWeek(rows: DayQuestion[]): Promise<void>;
 };
 
@@ -40,6 +42,10 @@ export async function syncNudge(
     await local.saveFamily(family);
   } else {
     const server = await backend.getNudge(ids.familyId);
+    // Read again: a Save on this phone while we waited must not be overwritten by the old copy.
+    const latest = (await local.getFamily()) ?? family;
+    if (latest.nudgeUnsent) return;
+    family = latest;
     const same = family.nudge && family.nudge.time === server.time && family.nudge.moments.join() === server.moments.join();
     if (!same) {
       family = { ...family, nudge: server };
@@ -99,6 +105,11 @@ export function supabaseNudgeBackend(db: SupabaseClient): NudgeBackend {
 
     async removePushAddress(endpoint) {
       await must(db.from('push_subscriptions').delete().eq('endpoint', endpoint));
+    },
+
+    async hasPushAddress(endpoint) {
+      const rows = (await must(db.from('push_subscriptions').select('id').eq('endpoint', endpoint).limit(1))) as unknown[] | null;
+      return (rows ?? []).length > 0;
     },
 
     async saveWeek(rows) {

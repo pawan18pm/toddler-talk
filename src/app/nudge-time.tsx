@@ -40,6 +40,8 @@ function NudgeTimeForm() {
   const [busy, setBusy] = useState(false);
   /** What happened on the last Save. null = not saved yet (or changed since). */
   const [result, setResult] = useState<NudgeSendResult | 'alerts-off' | null>(null);
+  /** Why the last Save didn't reach the account, in a few plain words (for the tester to send us). */
+  const [detail, setDetail] = useState<string | undefined>();
 
   useEffect(() => {
     let alive = true;
@@ -63,9 +65,11 @@ function NudgeTimeForm() {
         nowAlerts = await notifications.turnOn();
         setAlerts(nowAlerts);
       }
-      await saveNudge({ time: on ? time : null, moments });
+      const nudge = { time: on ? time : null, moments };
+      await saveNudge(nudge);
       if (demo) return back();
-      const sent = await sendNudge();
+      const { result: sent, detail: why } = await sendNudge(nudge);
+      setDetail(why);
       // Turning the nudge off only needs the server to know.
       if (!on) return sent === 'saved' || sent === 'not-backed-up' ? back() : setResult(sent);
       setResult(sent === 'saved' && nowAlerts !== 'on' ? 'alerts-off' : sent);
@@ -79,7 +83,11 @@ function NudgeTimeForm() {
     try {
       const s = await notifications.turnOn();
       setAlerts(s);
-      if (s === 'on' && family?.serverFamilyId) setResult(await sendNudge());
+      if (s === 'on' && family?.serverFamilyId) {
+        const r = await sendNudge({ time: on ? time : null, moments });
+        setDetail(r.detail);
+        setResult(r.result);
+      }
     } finally {
       setBusy(false);
     }
@@ -155,7 +163,7 @@ function NudgeTimeForm() {
         )
       )}
 
-      {!demo && result !== null && <SaveResult result={result} at={clockText(time)} />}
+      {!demo && result !== null && <SaveResult result={result} at={clockText(time)} detail={detail} />}
 
       {!demo && result === null && on && !nudgesOff && notBackedUp && (
         <AppText variant="label" style={styles.note}>
@@ -167,7 +175,7 @@ function NudgeTimeForm() {
 }
 
 /** One calm line after Save, so the parent knows whether the nudge is really set. */
-function SaveResult({ result, at }: { result: NudgeSendResult | 'alerts-off'; at: string }) {
+function SaveResult({ result, at, detail }: { result: NudgeSendResult | 'alerts-off'; at: string; detail?: string }) {
   const lines: Record<typeof result, { title: string; body: string; backUp?: boolean }> = {
     saved: { title: `✓ Your nudge is set for ${at}`, body: 'One a day, on this phone. It can come up to 15 minutes after the time.' },
     'alerts-off': { title: 'Saved, but alerts are off on this phone', body: 'Allow alerts above so the nudge can reach you.' },
@@ -188,6 +196,11 @@ function SaveResult({ result, at }: { result: NudgeSendResult | 'alerts-off'; at
       <AppText variant="body" color={colors.inkSoft}>
         {line.body}
       </AppText>
+      {result === 'error' && detail && (
+        <AppText variant="small" color={colors.inkSoft}>
+          Details: {detail}
+        </AppText>
+      )}
       {line.backUp && <Button label="Back it up" variant="secondary" onPress={() => router.push('/back-it-up')} style={styles.allow} />}
     </View>
   );

@@ -101,8 +101,11 @@ type FamilyState = {
   waitingCount: number;
   /** Saves the daily nudge on this phone (1.4, S.2); back-up sends it on. Does nothing in the demo. */
   saveNudge(nudge: NudgeSettings): Promise<void>;
-  /** 🔒 Sends the nudge (and this browser's push address) to the server now, and says whether it landed. */
-  sendNudge(): Promise<NudgeSendResult>;
+  /**
+   * 🔒 Sends this nudge (and this browser's push address) to the server now, then
+   * reads them back. 'saved' only when the server confirms both.
+   */
+  sendNudge(nudge: NudgeSettings): Promise<{ result: NudgeSendResult; detail?: string }>;
 };
 
 /** How sending the nudge to the server ended, for S.2 Nudge time to show. */
@@ -405,25 +408,42 @@ export function FamilyProvider({ children: content }: { children: ReactNode }) {
     }
   }, [mode, user, displayName, reload, onScreenToday]);
 
-  const sendNudge = useCallback(async (): Promise<NudgeSendResult> => {
-    if (mode !== 'family') return 'demo';
-    const before = await localStore.getFamily();
-    if (!user || !before?.serverFamilyId) return 'not-backed-up';
-    const landed = async () => {
-      const f = await localStore.getFamily();
-      const address = await notifications.address();
-      // The nudge itself, and (if alerts are on) this browser's address, are both confirmed.
-      return !!f && !f.nudgeUnsent && (!address || f.pushEndpoint === address.endpoint);
-    };
-    // A back-up may already be running from before the save: give it a second go if so.
-    for (let attempt = 0; attempt < 2; attempt++) {
-      const outcome = await backUp();
-      if (outcome === 'offline') return 'offline';
-      if (outcome !== 'done') return outcome === 'signed-out' || outcome === 'no-family' ? 'not-backed-up' : 'error';
-      if (await landed()) return 'saved';
-    }
-    return 'error';
-  }, [mode, user, backUp]);
+  const sendNudge = useCallback(
+    async (nudge: NudgeSettings): Promise<{ result: NudgeSendResult; detail?: string }> => {
+      if (mode !== 'family') return { result: 'demo' };
+      if (!supabase) return { result: 'error', detail: 'no server' };
+      const local = await localStore.getFamily();
+      if (!user || !local?.serverFamilyId) return { result: 'not-backed-up' };
+      try {
+        const db = supabase;
+        // Straight to the server, not through a back-up that may already be running.
+        const membership = await supabaseBackend(db).myMembership();
+        if (!membership || membership.familyId !== local.serverFamilyId) return { result: 'not-backed-up' };
+        const nb = supabaseNudgeBackend(db);
+        await nb.setNudge(membership.familyId, nudge);
+        const address = nudge.time ? await notifications.address() : null;
+        if (address) await nb.savePushAddress(membership.memberId, address, typeof navigator !== 'undefined' ? (navigator.userAgent ?? '') : '');
+        const [c, a] = await Promise.all([localStore.listChildren(), localStore.listAnswers()]);
+        await nb.saveWeek(weekOfQuestions(c, a, now(), onScreenToday())).catch(() => undefined);
+
+        // Read it back: only the server's word counts.
+        const server = await nb.getNudge(membership.familyId);
+        if (server.time !== nudge.time) return { result: 'error', detail: `the account still has ${server.time ?? 'no nudge'}` };
+        if (address && !(await nb.hasPushAddress(address.endpoint))) return { result: 'error', detail: 'this phone isn’t signed up for alerts on the account' };
+
+        const latest = (await localStore.getFamily()) ?? local;
+        const updated: Family = { ...latest, nudge, nudgeUnsent: false, pushEndpoint: address?.endpoint ?? latest.pushEndpoint };
+        await localStore.saveFamily(updated);
+        setFamily(updated);
+        return { result: 'saved' };
+      } catch (err) {
+        if (isOffline(err)) return { result: 'offline' };
+        const msg = err instanceof Error ? err.message : String(err);
+        return { result: 'error', detail: msg.slice(0, 120) };
+      }
+    },
+    [mode, user, onScreenToday],
+  );
 
 
   // Quietly keep the back-up current: when the app opens signed in (to bring down

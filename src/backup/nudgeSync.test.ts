@@ -34,6 +34,7 @@ function server(start: NudgeSettings = { time: null, moments: [] }) {
     },
     savePushAddress: async (memberId, a) => void addresses.set(a.endpoint, memberId),
     removePushAddress: async (endpoint) => void addresses.delete(endpoint),
+    hasPushAddress: async (endpoint) => addresses.has(endpoint),
     saveWeek: async (rows) => void (week = rows),
   };
   return { backend, calls, addresses, nudge: () => nudge, week: () => week };
@@ -60,6 +61,21 @@ describe('syncNudge', () => {
     await syncNudge(local, s.backend, ids, { address: null, week: [], userAgent: '' });
     expect(local.family()?.nudge).toEqual({ time: '19:00', moments: ['bath'] });
     expect(s.calls).toEqual([]);
+  });
+
+  it('never overwrites a Save made on this phone while it waited for the server', async () => {
+    const local = phone({ ...base });
+    const s = server({ time: '18:30', moments: ['dinner'] });
+    const slow = s.backend.getNudge;
+    s.backend.getNudge = async (f) => {
+      const old = await slow(f);
+      // The parent taps Save (9pm) while the back-up is waiting on the server.
+      await local.saveFamily({ ...local.family()!, nudge: { time: '21:00', moments: ['dinner'] }, nudgeUnsent: true });
+      return old;
+    };
+    await syncNudge(local, s.backend, ids, { address: null, week: [], userAgent: '' });
+    expect(local.family()?.nudge?.time).toBe('21:00');
+    expect(local.family()?.nudgeUnsent).toBe(true);
   });
 
   it('saves this browser for this parent, and removes an old address', async () => {
