@@ -266,7 +266,7 @@ Append at the end of every session: what was **built**, **decided** and **assume
 - GATE 3 approved by the user.
 
 
-## 11 Dec 2026: Daily reminder (Pick your nudge, Allow alerts, one nudge a day) 🔒, in progress
+## 11 Dec 2026: Daily reminder (Pick your nudge, Allow alerts, one nudge a day) 🔒, closed 13 Dec
 
 **Built**
 - Screens: 1.4 Pick your nudge (`pick-nudge.tsx`, F1-04) after Add your child, with Remind me / Skip for now; setup dots now 3 steps. 1.5 Allow alerts is the browser's own prompt, asked straight from the Remind me tap. S.2 Nudge time (`nudge-time.tsx`, N-05) from the gear on Today: Nudge me switch, time, moments, Save, and "Nudges are off on this phone" with how to turn them on. 1.14 Not right now names tonight's nudge time. Shared `NudgePicker` and `AlertHelp`.
@@ -292,3 +292,11 @@ Append at the end of every session: what was **built**, **decided** and **assume
 - Supabase injects `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_SECRET_KEYS`) into Edge Functions; the function accepts either.
 - Local checks: migration applies; 145 database checks pass with it; the cron job's call does nothing while the Vault secrets are missing. The send-nudges function could not be run locally (the local function runtime hangs on start, as on 11 Dec), so it is tested on the live project after Y9.
 - In the browser pane, alerts are refused automatically: that proved the "refused" path (setup carries on, S.2 shows "Nudges are off").
+
+**12–13 Dec: going live and phone testing**
+- Built: Save on S.2 now writes the nudge and this phone's alert address straight to the account, reads both back, and only then says "✓ Your nudge is set for …"; otherwise it says why (not backed up, offline, alerts off, or a short error). Fixed: a back-up already running during Save could overwrite the new time with the server's old one (test added). Fixed: S.2 and Pick your nudge showed the defaults when opened straight from a page load.
+- Checked live: the cron job runs every 15 minutes and `send-nudges` answers 200 with the right secret, 401 without.
+- GATE 3 🔒 approved (user, 13 Dec): service role key in `send-nudges`, cron secret, VAPID keys, push addresses and week of questions on the server, child's name on the lock screen, `web-push`, privacy note v2026-12-11.2.
+- Decided (user, 13 Dec): close the Daily reminder after testing the screens on a laptop and iPhone, and stop Android testing for now.
+- Not yet proven: a nudge reaching a phone. The server never received an alert sign-up from a test phone (0 push addresses, 0 nudges sent). Prove this before the friend-family test.
+- Learned (for the case study): the iPhone Home Screen app has its own storage, so tapping Get started there made a second, unlinked family (Abhi) that can't back up to an account that already holds one. The tip should say "I already have an account" more clearly, and there's no Sign out to switch accounts (full Settings was cut).

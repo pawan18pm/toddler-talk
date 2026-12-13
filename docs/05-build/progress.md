@@ -50,14 +50,14 @@ Next after Day 3 (decided 11 Dec; replaces the 8 Dec Questions-tab choice):
   - [x] GATE 2 (11 Dec, iPhone Safari, live site): words appeared for every backed-up answer and matched what Arjun said; Edit words saved. Skipped by choice: the silent-clip check on a phone (one question a day; covered by tests and the browser preview, try it on a later day) and the edit-on-a-second-device check (the laptop holds its own separate family). Android Chrome: checked by you, 11 Dec.
   - [x] GATE 3 🔒: you approved audio to Groq (ZDR on), the secret key, the function acting as the parent, its own sign-in check, and privacy note v2026-12-11 (11 Dec)
   - [x] Committed and live. Open: try a silent clip on a later day
-- [ ] 2. Daily reminder: Pick your nudge, Allow alerts, one nudge a day 🔒 (building 11 Dec)
+- [x] 2. Daily reminder: Pick your nudge, Allow alerts, one nudge a day 🔒 (built 11 Dec, closed 13 Dec by your decision)
   - [x] GATE 1: plan approved (11 Dec): phone uploads 7 days of questions, nudges start at back-up, only S.2 Nudge time, "Add to Home Screen" tip on plain iPhone Safari
   - [x] Built: Pick your nudge, Allow alerts (browser prompt), S.2 Nudge time from the gear, service worker and Home Screen manifest, nudge back-up, `send-nudges` function, 15-minute cron job, privacy note v2026-12-11.2
   - [x] Claude's checks: typecheck, lint, 70 tests (25 new), 145 database checks, web build, no secrets in the bundle, screens checked in the browser pane
   - [x] Y9 (you, 12 Dec): VAPID keys and cron secret in Supabase secrets, Vault and Vercel. Then (Claude, with your OK): migration pushed to live, `send-nudges` deployed (`--use-api`); calls without the secret get 401. App code pushed for the phone test.
-  - [ ] GATE 2 (you, live site): nudge set 15–20 minutes ahead arrives once on Android Chrome and on iPhone (Home Screen), naming the child and question; Open goes to Today; refusing alerts doesn't block setup and S.2 shows "Nudges are off"
-  - [ ] GATE 3 🔒: service role key in `send-nudges`, cron secret, VAPID keys, push addresses and week of questions on the server, `web-push` dependency, privacy note v2026-12-11.2
-  - [ ] Committed and live
+  - [x] GATE 2 (you, 13 Dec): closed by your decision after testing the screens on a laptop and iPhone; Android testing stopped. Fixes from testing: Save stays on the page and only shows "✓ set" once the server confirms; a back-up running during Save no longer overwrites the new time. **Not yet proven:** a nudge actually arriving. On 13 Dec the server had no phone signed up for alerts and had sent no nudge. Re-check before the friend-family test (item 3). iPhone not tested end to end: its Home Screen app holds a second, unlinked family (Abhi).
+  - [x] GATE 3 🔒 (approved by you, 13 Dec): service role key in `send-nudges`, cron secret, VAPID keys, push addresses and week of questions on the server, child's name on the lock screen, `web-push` dependency, privacy note v2026-12-11.2
+  - [x] Committed and live (13 Dec)
 - [ ] 3. Friend-family test (5–10 families, 1–2 weeks), measured with `metrics.md`. Before it: privacy contact email and a simple delete-account option 🔒
 - [ ] 4. Finish the case study: screenshots, tester results, what was cut and why
 - Maybe, if time allows: sharing, Questions tab
