@@ -218,7 +218,7 @@ Append at the end of every session: what was **built**, **decided** and **assume
 ## 10 Dec 2026: Day 3 closed
 
 **Checked**
-- GATE 2: the user signed in with Google on an iPhone and a laptop; the same answers played on both. Live server held one family, Arjun, 2 answers with audio, and one `consent_given` record.
+- GATE 2: the user signed in with Google on an iPhone and a laptop; the same answers played on both. Live server held one family (our own child), 2 answers with audio, and one `consent_given` record.
 - GATE 3 🔒: the user approved sign-in, consent, back-up and what's on the server, including the wording changes to the privacy note, the "Not now" button, the case-study page without screenshots, and the reused no-wifi icon on "This account has another family".
 
 **Decided**
@@ -261,7 +261,7 @@ Append at the end of every session: what was **built**, **decided** and **assume
 
 **Gates (11 Dec)**
 - Y8: Groq key set in Supabase secrets, Zero Data Retention on. Function deployed with `--use-api` (the Docker route hung). Live checks: calls with no sign-in or a fake one get 401.
-- GATE 2 on iPhone Safari: words for every backed-up answer, accurate for Arjun's speech; Edit words saved. Skipped by choice: a silent clip on a phone (one question a day) and an edit seen on a second device. Android Chrome also checked by the user, 11 Dec.
+- GATE 2 on iPhone Safari: words for every backed-up answer, accurate for our child's speech; Edit words saved. Skipped by choice: a silent clip on a phone (one question a day) and an edit seen on a second device. Android Chrome also checked by the user, 11 Dec.
 - While testing: the laptop holds its own separate family that was never backed up (the 10 Dec "other family" case), so it rightly got no words.
 - GATE 3 approved by the user.
 
@@ -299,4 +299,4 @@ Append at the end of every session: what was **built**, **decided** and **assume
 - GATE 3 🔒 approved (user, 13 Dec): service role key in `send-nudges`, cron secret, VAPID keys, push addresses and week of questions on the server, child's name on the lock screen, `web-push`, privacy note v2026-12-11.2.
 - Decided (user, 13 Dec): close the Daily reminder after testing the screens on a laptop and iPhone, and stop Android testing for now.
 - Not yet proven: a nudge reaching a phone. The server never received an alert sign-up from a test phone (0 push addresses, 0 nudges sent). Prove this before the friend-family test.
-- Learned (for the case study): the iPhone Home Screen app has its own storage, so tapping Get started there made a second, unlinked family (Abhi) that can't back up to an account that already holds one. The tip should say "I already have an account" more clearly, and there's no Sign out to switch accounts (full Settings was cut).
+- Learned (for the case study): the iPhone Home Screen app has its own storage, so tapping Get started there made a second, unlinked family that can't back up to an account that already holds one. The tip should say "I already have an account" more clearly, and there's no Sign out to switch accounts (full Settings was cut).
