@@ -1,6 +1,10 @@
 # toddler talk: metrics for the test release
 
-Status: **approved 6 Dec 2026.** Linked to `outcomes.md`. Everything is measured from our own `events` table and database (no third-party analytics), weekly, by hand at first.
+Status: **approved 6 Dec 2026; reorganised 15 Dec 2026** into north star → activation → engagement → retention, with backup moved out of activation (see "Changes on 15 Dec" at the end). Linked to `outcomes.md`. Everything is measured from our own `events` table and database (no third-party analytics), weekly, by hand at first.
+
+## North star
+
+**Answers kept per active family, per week.** Each kept answer is a memory saved in the child's own voice, which is the value toddler talk exists to deliver (as nights booked is for Airbnb, or hours watched for Netflix). It is a direction to grow, not a single target. Opens and nudges sent can grow without any value delivered, so they are not the north star. Count only **kept** answers longer than 3 seconds, once per clip.
 
 ## Who counts
 
@@ -10,17 +14,23 @@ Status: **approved 6 Dec 2026.** Linked to `outcomes.md`. Everything is measured
 
 ## Activation
 
-A family is **activated** when, within **7 days of first opening the app**, it has:
-1. saved its first answer (the magic moment, O1), **and**
-2. backed it up to an account, **and**
-3. saved a **second answer on a different day** (the first sign of a habit, O2).
+A family is **activated** when, within **7 days of first opening the app**, it has saved answers on **2 different days** (the first answer is the magic moment, O1; the second day is the first sign of a habit, O2). Backing up is a business step, not value to the parent, so it is a supporting measure, not part of activation.
 
-| Supporting measure | Target |
+| Measure | Target |
 |---|---|
-| First open → first answer saved, same session | ≥ 80% of families |
+| **Aha moment:** first open → first answer saved, same session | **≥ 80%** of families |
 | Time from first open to first answer saved | Median ≤ 2 minutes (the flow promises "about a minute") |
-| First answer → account created | ≥ 70% |
-| **Activation rate** (all three steps within 7 days) | **≥ 60%** |
+| First answer → account created (backed up) | ≥ 70% |
+| **Activation rate** (answers on 2 different days within 7 days) | **≥ 60%** |
+
+## Engagement
+
+| Measure | Tells us | Target |
+|---|---|---|
+| **Weekly active families:** families that keep at least one answer in a week | Asking is becoming a light habit (weekly, not daily: the product has no streaks, so daily active users would reward the pressure it rejects) | Read from the first test week |
+| Answers kept per active family, per week (the north star) | How much value each family gets | Watch the trend |
+| Nudge → answer saved the same day | The nudge time fits family life | Baseline from the first test week |
+| Little Book replays per active family | Keeping the answers matters to parents | Baseline from the first test week |
 
 ## Retention
 
@@ -30,9 +40,14 @@ Measured per **activated** family, counted from the day of its first saved answe
 |---|---|---|
 | **Day 7 retention** | Saved at least one answer on day 7–13 (week 2) | **≥ 50%** |
 | **Day 30 retention** | Saved at least one answer on day 28–34 (week 5) | **≥ 30%** |
-| Answers per retained family | Average answers saved per week, weeks 2–5 | ≥ 3 a week |
-
 **Why a week-wide window and not one exact day:** the product promises "skipping is always fine". A family that asks four times a week is healthy even if it skipped day 7 itself.
+
+## Guardrails (must not get worse)
+
+| Guardrail | Target |
+|---|---|
+| Lost or stuck uploads | **Zero** |
+| Families switching the daily nudge off | Low; a rising rate means the nudge annoys parents |
 
 ## Signals to watch (not targets)
 
@@ -67,3 +82,11 @@ A number that looks good but doesn't mean the product is working:
 - **Week 2 of testing:** activation and time to first answer.
 - **Week 3:** Day 7 retention.
 - **Week 6:** Day 30 retention, and a go/no-go note for the go-to-market launch.
+
+## Changes on 15 Dec 2026
+
+- Added a **north star**: answers kept per active family, per week. It is named as a direction, with no fixed number. The old "≥ 3 a week" retention row is folded into it.
+- **Engagement** is measured as **weekly active families**, not daily active users, because the product deliberately doesn't push daily use.
+- **Activation** is now "answers on 2 different days within 7 days". Backing up moved out of it and stays as a supporting measure (≥ 70%), because activation should measure value to the parent.
+- Added an **engagement** section (north star, nudge → answer, Little Book replays) and **guardrails** (zero lost recordings, low nudge opt-out).
+- Day 7 and Day 30 retention targets are unchanged. The case study (page 4) shows the metric names and definitions; the targets stay in this document.
